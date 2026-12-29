@@ -1,0 +1,332 @@
+/* Styles for pages/broadway.html only. Layout, typography and the
+   dark-mode switch (html.dark-mode) follow PersonalWebsiteCSS.css. */
+
+.bw-page #bw-app {
+    max-width: 760px;
+}
+
+.bw-back {
+    margin: 0 0 .5rem;
+    padding: 0;
+}
+
+.bw-title {
+    font-weight: bold;
+    margin: 0;
+    font-size: 2.4rem;
+}
+
+.bw-intro {
+    max-width: 60ch;
+}
+
+.bw-banner {
+    border: 1px solid #b45309;
+    background: #fff7ed;
+    color: #7c2d12;
+    border-radius: 12px;
+    padding: .5rem 1rem;
+    line-height: 1.5;
+}
+
+html.dark-mode .bw-banner {
+    border-color: #f59e0b;
+    background: rgba(245, 158, 11, 0.12);
+    color: #fcd34d;
+}
+
+/* controls */
+.bw-controls {
+    display: grid;
+    gap: 1rem;
+    margin: 1rem 0 1.5rem;
+}
+
+.bw-field {
+    display: grid;
+    gap: .35rem;
+    border: 0;
+    padding: 0;
+    margin: 0;
+}
+
+.bw-field label, .bw-field legend, .bw-filters summary {
+    font-weight: bold;
+}
+
+.bw-controls input[type="date"],
+.bw-controls input[type="number"],
+.bw-controls select {
+    font: inherit;
+    min-height: 44px;
+    padding: 0 .75rem;
+    border: 1px solid #111133;
+    border-radius: 10px;
+    background: #fff;
+    color: #111133;
+    box-sizing: border-box;
+    width: 100%;
+}
+
+html.dark-mode .bw-controls input[type="date"],
+html.dark-mode .bw-controls input[type="number"],
+html.dark-mode .bw-controls select {
+    background: #1a2233;
+    color: #a8dbdb;
+    border-color: #a8dbdb;
+    color-scheme: dark;
+}
+
+.bw-date-row {
+    display: flex;
+    gap: .5rem;
+}
+
+.bw-date-row input {
+    flex: 1;
+}
+
+.bw-btn {
+    font: inherit;
+    min-height: 44px;
+    padding: 0 1rem;
+    border: 1px solid #111133;
+    border-radius: 999px;
+    background: transparent;
+    color: #111133;
+    cursor: pointer;
+}
+
+.bw-btn:hover, .bw-btn:focus {
+    background: rgba(17, 17, 51, 0.08);
+}
+
+html.dark-mode .bw-btn {
+    border-color: #a8dbdb;
+    color: #a8dbdb;
+}
+
+html.dark-mode .bw-btn:hover, html.dark-mode .bw-btn:focus {
+    background: rgba(168, 219, 219, 0.12);
+}
+
+.bw-slots, .bw-methods {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem 1.25rem;
+}
+
+.bw-slots legend, .bw-methods legend {
+    width: 100%;
+}
+
+.bw-slots label, .bw-methods label, .bw-check {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    min-height: 44px;
+}
+
+.bw-filters {
+    display: grid;
+    gap: 1rem;
+}
+
+.bw-filters > summary {
+    cursor: pointer;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+}
+
+.bw-filters > summary {
+    list-style: none;
+}
+
+.bw-filters > summary::-webkit-details-marker {
+    display: none;
+}
+
+.bw-filters > summary::before {
+    content: '\25B8';
+    display: inline-block;
+    width: 1.25rem;
+}
+
+.bw-filters[open] > summary::before {
+    content: '\25BE';
+}
+
+.bw-filters[open] > summary {
+    margin-bottom: .5rem;
+}
+
+.bw-filters > .bw-field, .bw-filters > .bw-check {
+    margin-bottom: 1rem;
+}
+
+/* results */
+.bw-group {
+    margin-bottom: 2rem;
+}
+
+.bw-group > h2 {
+    font-size: 1.5rem;
+    margin: 0 0 .75rem;
+}
+
+.bw-card {
+    position: relative;
+    border: 1px solid rgba(1, 5, 7, 0.12);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.7);
+    box-shadow: 0 4px 16px rgba(17, 17, 51, 0.08);
+    padding: 1rem 1.1rem;
+    margin-bottom: 1rem;
+}
+
+html.dark-mode .bw-card {
+    border-color: rgba(255, 255, 255, 0.12);
+    background: rgba(30, 41, 59, 0.5);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+.bw-card.is-done {
+    opacity: .6;
+}
+
+.bw-card-head {
+    display: flex;
+    align-items: flex-start;
+    gap: .5rem;
+}
+
+.bw-card-title h3 {
+    margin: 0;
+    font-size: 1.3rem;
+}
+
+.bw-card h3 {
+    margin-top: 0;
+}
+
+.bw-sub {
+    margin: 0;
+    padding: 0;
+    line-height: 1.5;
+}
+
+.bw-star {
+    font-size: 1.6rem;
+    line-height: 1;
+    min-width: 44px;
+    min-height: 44px;
+    background: transparent;
+    border: 0;
+    color: #b45309;
+    cursor: pointer;
+}
+
+html.dark-mode .bw-star {
+    color: #fcd34d;
+}
+
+.bw-status {
+    display: inline-block;
+    margin: .75rem 0 .5rem;
+    padding: .25rem .75rem;
+    border-radius: 999px;
+    border: 1px solid;
+    line-height: 1.4;
+    font-weight: bold;
+    padding-bottom: .25rem;
+}
+
+.bw-status-open { color: #166534; background: #dcfce7; border-color: #166534; }
+.bw-status-upcoming { color: #1e40af; background: #dbeafe; border-color: #1e40af; }
+.bw-status-closed { color: #7f1d1d; background: #fee2e2; border-color: #7f1d1d; }
+.bw-status-unknown { color: #374151; background: #f3f4f6; border-color: #374151; }
+
+html.dark-mode .bw-status-open { color: #86efac; background: rgba(34, 197, 94, 0.15); border-color: #86efac; }
+html.dark-mode .bw-status-upcoming { color: #93c5fd; background: rgba(59, 130, 246, 0.15); border-color: #93c5fd; }
+html.dark-mode .bw-status-closed { color: #fca5a5; background: rgba(239, 68, 68, 0.15); border-color: #fca5a5; }
+html.dark-mode .bw-status-unknown { color: #d1d5db; background: rgba(156, 163, 175, 0.15); border-color: #d1d5db; }
+
+.bw-details {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: .15rem 1rem;
+    margin: 0 0 .5rem;
+    line-height: 1.6;
+}
+
+.bw-details dt {
+    font-weight: bold;
+}
+
+.bw-details dd {
+    margin: 0;
+}
+
+.bw-notes, .bw-conflict {
+    margin: 0 0 .5rem;
+    padding: 0;
+    line-height: 1.6;
+}
+
+.bw-conflict {
+    font-weight: bold;
+}
+
+.bw-done {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    min-height: 44px;
+}
+
+.bw-card-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem .75rem;
+    border-top: 1px solid rgba(1, 5, 7, 0.12);
+    padding-top: .5rem;
+    font-size: .9rem;
+}
+
+html.dark-mode .bw-card-foot {
+    border-top-color: rgba(255, 255, 255, 0.12);
+}
+
+.bw-badge {
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    padding: 0 .6rem;
+    line-height: 1.6;
+}
+
+.bw-conf-conflicting, .bw-stale {
+    color: #7f1d1d;
+}
+
+html.dark-mode .bw-conf-conflicting, html.dark-mode .bw-stale {
+    color: #fca5a5;
+}
+
+.bw-notice {
+    border-left: 4px solid #b45309;
+    padding: .25rem .75rem;
+    margin: 0 0 1rem;
+    line-height: 1.6;
+}
+
+.bw-empty {
+    font-style: italic;
+}
+
+@media screen and (max-width: 600px) {
+    .bw-title { font-size: 2rem; }
+    .bw-details { grid-template-columns: 1fr; gap: 0; }
+    .bw-details dd { margin-bottom: .35rem; }
+}

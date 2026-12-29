@@ -1,0 +1,326 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+
+const ROOT = path.join(__dirname, '..', '..');
+const bw = require(path.join(ROOT, 'broadway.js'));
+const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'broadway-shows.json'), 'utf8'));
+
+const iso = ms => new Date(ms).toISOString();
+const at = (date, time) => bw.nyWallToInstant(date, time);
+const clone = x => JSON.parse(JSON.stringify(x));
+const showById = id => data.shows.find(s => s.id === id);
+
+// ---------- calendar dates ----------
+
+test('addDays crosses month ends, New Year and leap days', () => {
+    assert.equal(bw.addDays('2026-01-31', 1), '2026-02-01');
+    assert.equal(bw.addDays('2026-03-01', -1), '2026-02-28');
+    assert.equal(bw.addDays('2026-12-31', 1), '2027-01-01');
+    assert.equal(bw.addDays('2027-01-01', -1), '2026-12-31');
+    assert.equal(bw.addDays('2028-02-28', 1), '2028-02-29');
+    assert.equal(bw.addDays('2028-02-29', 1), '2028-03-01');
+});
+
+test('daysBetween and weekdayOf use calendar dates', () => {
+    assert.equal(bw.daysBetween('2026-12-29', '2027-01-02'), 4);
+    assert.equal(bw.daysBetween('2026-03-07', '2026-03-09'), 2); // across the spring clock change
+    assert.equal(bw.weekdayOf('2026-12-30'), 'wed');
+    assert.equal(bw.weekdayOf('2026-03-08'), 'sun');
+});
+
+test('isValidDate and isValidTime reject impossible values', () => {
+    assert.equal(bw.isValidDate('2026-02-29'), false);
+    assert.equal(bw.isValidDate('2028-02-29'), true);
+    assert.equal(bw.isValidDate('2026-13-01'), false);
+    assert.equal(bw.isValidDate('2026-1-1'), false);
+    assert.equal(bw.isValidTime('24:00'), false);
+    assert.equal(bw.isValidTime('19:30'), true);
+    assert.equal(bw.isValidTime('7:30'), false);
+});
+
+// ---------- New York time ----------
+
+test('wall-clock times in New York map to the right instants in winter and summer', () => {
+    assert.equal(iso(at('2026-12-30', '15:00')), '2026-12-30T20:00:00.000Z'); // EST
+    assert.equal(iso(at('2026-07-01', '15:00')), '2026-07-01T19:00:00.000Z'); // EDT
+});
+
+test('"day before" windows stay correct across clock changes', () => {
+    // Clocks go forward on 2026-03-08: Saturday 3 PM to Sunday 3 PM is only 23 hours.
+    assert.equal((at('2026-03-08', '15:00') - at('2026-03-07', '15:00')) / 3600000, 23);
+    // Clocks go back on 2026-11-01: Saturday 3 PM to Sunday 3 PM is 25 hours.
+    assert.equal((at('2026-11-01', '15:00') - at('2026-10-31', '15:00')) / 3600000, 25);
+    const spec = { dayOffset: -1, time: '15:00' };
+    assert.equal(iso(bw.resolveTimeSpec(spec, '2026-03-08', '14:00')), '2026-03-07T20:00:00.000Z');
+    assert.equal(iso(bw.resolveTimeSpec(spec, '2026-11-01', '14:00')), '2026-10-31T19:00:00.000Z');
+});
+
+test('repeated and skipped clock times resolve predictably', () => {
+    assert.equal(iso(at('2026-11-01', '01:30')), '2026-11-01T05:30:00.000Z'); // first 1:30
+    assert.equal(iso(at('2026-03-08', '02:30')), '2026-03-08T07:30:00.000Z'); // 2:30 does not exist: 3:30 EDT
+});
+
+test('"day before" works across month end and New Year', () => {
+    assert.equal(iso(bw.resolveTimeSpec({ dayOffset: -1, time: '15:00' }, '2026-03-01', '19:00')), '2026-02-28T20:00:00.000Z');
+    assert.equal(iso(bw.resolveTimeSpec({ dayOffset: -1, time: '00:00' }, '2027-01-01', '20:00')), '2026-12-31T05:00:00.000Z');
+});
+
+test('nyParts reports the New York date even when it differs from UTC', () => {
+    assert.deepEqual(bw.nyParts(Date.parse('2026-12-31T23:30:00Z')), { date: '2026-12-31', time: '18:30', weekday: 'thu' });
+    assert.equal(bw.nyParts(Date.parse('2027-01-01T04:59:00Z')).date, '2026-12-31');
+    assert.deepEqual(bw.nyParts(Date.parse('2027-01-01T05:00:00Z')), { date: '2027-01-01', time: '00:00', weekday: 'fri' });
+});
+
+test('results do not depend on the device time zone', () => {
+    const script = `
+        const bw = require(${JSON.stringify(path.join(ROOT, 'broadway.js'))});
+        const data = require(${JSON.stringify(path.join(ROOT, 'data', 'broadway-shows.json'))});
+        const now = bw.nyWallToInstant('2026-12-29', '10:00');
+        const plan = bw.buildPlan(data, { date: '2026-12-30', slot: 'either', now });
+        const out = {
+            a: bw.nyWallToInstant('2026-03-08', '15:00'),
+            b: bw.nyParts(Date.parse('2027-01-01T04:59:00Z')),
+            today: bw.nyToday(now),
+            items: ['dayBefore', 'morningOf', 'beforeCurtain'].map(g => plan.groups[g].map(i => [i.id, i.status, i.window.opens, i.window.closes]))
+        };
+        console.log(JSON.stringify(out));
+    `;
+    const run = tz => execFileSync(process.execPath, ['-e', script], { env: { ...process.env, TZ: tz }, encoding: 'utf8' });
+    const base = run('America/New_York');
+    assert.equal(run('Pacific/Auckland'), base);
+    assert.equal(run('Asia/Tokyo'), base);
+    assert.equal(run('UTC'), base);
+});
+
+// ---------- schedule ----------
+
+test('weekly schedule gives matinee and evening on two-show days', () => {
+    const r = bw.performancesOn(showById('fake-lottery-show'), '2026-12-30');
+    assert.deepEqual(r.performances, [{ time: '14:00', slot: 'matinee' }, { time: '19:30', slot: 'evening' }]);
+    assert.equal(r.exceptionNote, null);
+    assert.deepEqual(bw.performancesOn(showById('fake-lottery-show'), '2026-12-28').performances, []); // Monday: dark
+});
+
+test('schedule exceptions replace the weekly pattern', () => {
+    const none = bw.performancesOn(showById('fake-lottery-show'), '2026-12-24');
+    assert.deepEqual(none.performances, []);
+    assert.match(none.exceptionNote, /No performance/);
+    const holiday = bw.performancesOn(showById('fake-lottery-show'), '2026-12-25'); // Friday, normally 8 PM
+    assert.deepEqual(holiday.performances, [{ time: '14:00', slot: 'matinee' }]);
+});
+
+test('shows that have not opened or have closed are hidden for the chosen date', () => {
+    const now = at('2026-12-29', '10:00');
+    assert.equal(bw.runStatusOn(showById('fake-box-office-show'), '2025-12-30'), 'not-started');
+    assert.equal(bw.runStatusOn(showById('fake-box-office-show'), '2027-07-01'), 'closed');
+    assert.equal(bw.runStatusOn(showById('fake-box-office-show'), '2026-12-30'), null);
+    assert.equal(bw.buildPlan(data, { date: '2025-12-30', now }).shows.length, 0);
+    const late = bw.buildPlan(data, { date: '2027-07-07', now }); // Wednesday after Show C closed
+    assert.ok(!late.shows.some(s => s.show.id === 'fake-box-office-show'));
+});
+
+test('a date with no performances produces an empty plan', () => {
+    const plan = bw.buildPlan(data, { date: '2026-12-28', now: at('2026-12-27', '10:00') }); // Monday
+    assert.equal(plan.shows.length, 0);
+    assert.equal(plan.groups.dayBefore.length + plan.groups.morningOf.length + plan.groups.beforeCurtain.length, 0);
+});
+
+test('schedules and policies not verified in the last 30 days are flagged', () => {
+    const now = at('2026-12-29', '10:00');
+    assert.equal(bw.isStale('2026-11-29', now), false); // exactly 30 days
+    assert.equal(bw.isStale('2026-11-28', now), true);
+    assert.equal(bw.isStale(undefined, now), true);
+    const old = clone(data);
+    old.shows[0].scheduleLastVerified = '2026-10-01';
+    old.shows[0].policies[0].lastVerified = '2026-10-01';
+    const plan = bw.buildPlan(old, { date: '2026-12-30', slot: 'evening', now });
+    assert.equal(plan.shows.find(s => s.show.id === 'fake-lottery-show').scheduleStale, true);
+    const lottery = plan.groups.dayBefore.find(i => i.show.id === 'fake-lottery-show');
+    assert.equal(lottery.stale, true);
+    const fresh = plan.groups.dayBefore.find(i => i.show.id === 'fake-box-office-show');
+    assert.equal(fresh.stale, false);
+});
+
+// ---------- policy windows ----------
+
+test('minutes before curtain is relative to each performance', () => {
+    const spec = { minutesBeforeCurtain: 120 };
+    assert.equal(iso(bw.resolveTimeSpec(spec, '2026-03-08', '19:30')), '2026-03-08T21:30:00.000Z');
+    assert.equal(iso(bw.resolveTimeSpec(spec, '2026-03-08', '14:00')), '2026-03-08T16:00:00.000Z');
+});
+
+test('per-weekday overrides apply to the performance weekday', () => {
+    const spec = { dayOffset: 0, time: '10:00', byWeekday: { sun: { dayOffset: 0, time: '12:00' } } };
+    assert.equal(iso(bw.resolveTimeSpec(spec, '2026-12-26', '20:00')), '2026-12-26T15:00:00.000Z'); // Saturday 10:00
+    assert.equal(iso(bw.resolveTimeSpec(spec, '2026-12-27', '15:00')), '2026-12-27T17:00:00.000Z'); // Sunday 12:00
+});
+
+test('unknown specs resolve to null and never to a guess', () => {
+    assert.equal(bw.resolveTimeSpec(null, '2026-12-30', '19:30'), null);
+    assert.equal(bw.resolveTimeSpec({ dayOffset: -1 }, '2026-12-30', '19:30'), null);
+    assert.equal(bw.resolveTimeSpec({ time: '15:00' }, '2026-12-30', '19:30'), null);
+});
+
+test('windowStatus labels open, upcoming, closed and unknown', () => {
+    assert.equal(bw.windowStatus(50, 10, 100), 'open');
+    assert.equal(bw.windowStatus(5, 10, 100), 'upcoming');
+    assert.equal(bw.windowStatus(150, 10, 100), 'closed');
+    assert.equal(bw.windowStatus(50, null, null), 'unknown');
+    assert.equal(bw.windowStatus(50, null, 100), 'unknown'); // cannot tell whether it has opened
+    assert.equal(bw.windowStatus(50, 10, null), 'open');
+});
+
+// ---------- the game plan ----------
+
+const NOW = at('2026-12-29', '10:00'); // Tuesday morning, performance day is Wednesday
+
+test('plan groups steps by when to act, in order', () => {
+    const plan = bw.buildPlan(data, { date: '2026-12-30', slot: 'either', now: NOW });
+    const ids = g => plan.groups[g].map(i => i.policy.type + ':' + i.show.id + '@' + i.performance.time);
+    assert.deepEqual(ids('dayBefore'), [
+        'digital-lottery:fake-lottery-show@14:00',
+        'digital-lottery:fake-lottery-show@19:30',
+        'in-person-lottery:fake-box-office-show@19:00' // unknown times sort last
+    ]);
+    assert.deepEqual(ids('morningOf'), [
+        'digital-rush:fake-digital-rush-show@14:00',
+        'digital-rush:fake-digital-rush-show@19:30',
+        'in-person-rush:fake-box-office-show@19:00'
+    ]);
+    assert.deepEqual(ids('beforeCurtain').sort(), [
+        'standing-room:fake-lottery-show@14:00',
+        'standing-room:fake-lottery-show@19:30',
+        'student-rush:fake-digital-rush-show@14:00',
+        'student-rush:fake-digital-rush-show@19:30'
+    ]);
+});
+
+test('matinee and evening on the same day get different deadlines', () => {
+    const plan = bw.buildPlan(data, { date: '2026-12-30', slot: 'either', now: NOW });
+    const lotteries = plan.groups.dayBefore.filter(i => i.show.id === 'fake-lottery-show');
+    assert.equal(iso(lotteries[0].window.closes), '2026-12-29T17:00:00.000Z'); // matinee: noon ET
+    assert.equal(iso(lotteries[1].window.closes), '2026-12-29T20:00:00.000Z'); // evening: 3 PM ET
+});
+
+test('choosing matinee or evening keeps only that performance and its policies', () => {
+    const evening = bw.buildPlan(data, { date: '2026-12-30', slot: 'evening', now: NOW });
+    const all = [].concat(evening.groups.dayBefore, evening.groups.morningOf, evening.groups.beforeCurtain);
+    assert.ok(all.every(i => i.performance.slot === 'evening'));
+    const lotteries = evening.groups.dayBefore.filter(i => i.show.id === 'fake-lottery-show');
+    assert.equal(lotteries.length, 1);
+    assert.equal(lotteries[0].policy.appliesTo, 'evening');
+});
+
+test('the lottery deadline reaches back across New Year', () => {
+    const plan = bw.buildPlan(data, { date: '2027-01-01', slot: 'evening', now: at('2026-12-30', '10:00') });
+    const lottery = plan.groups.dayBefore.find(i => i.show.id === 'fake-lottery-show');
+    assert.equal(iso(lottery.window.opens), '2026-12-31T05:00:00.000Z');
+    assert.equal(iso(lottery.window.closes), '2026-12-31T20:00:00.000Z');
+    assert.equal(lottery.status, 'upcoming');
+});
+
+test('statuses are open, upcoming or closed, and closed options stay visible', () => {
+    const early = bw.buildPlan(data, { date: '2026-12-30', slot: 'evening', now: NOW });
+    const lottery = early.groups.dayBefore.find(i => i.show.id === 'fake-lottery-show');
+    assert.equal(lottery.status, 'open');
+    assert.match(bw.describeStatus(lottery), /^Open now, closes /);
+    const rush = early.groups.morningOf.find(i => i.show.id === 'fake-digital-rush-show');
+    assert.equal(rush.status, 'upcoming');
+
+    const tooLate = bw.buildPlan(data, { date: '2026-12-30', slot: 'evening', now: at('2026-12-29', '16:00') });
+    const missed = tooLate.groups.dayBefore.find(i => i.show.id === 'fake-lottery-show');
+    assert.ok(missed, 'a missed lottery is still listed');
+    assert.equal(missed.status, 'closed');
+    assert.match(bw.describeStatus(missed), /^Closed /);
+});
+
+test('options close once the performance has started', () => {
+    const plan = bw.buildPlan(data, { date: '2026-12-30', slot: 'evening', now: at('2026-12-30', '19:45') });
+    const standing = plan.groups.beforeCurtain.find(i => i.policy.type === 'standing-room');
+    assert.equal(standing.performanceStarted, true);
+    assert.equal(standing.status, 'closed');
+    assert.match(bw.describeStatus(standing), /already started/);
+});
+
+test('a date that has passed carries a notice', () => {
+    const plan = bw.buildPlan(data, { date: '2026-12-22', now: NOW });
+    assert.ok(plan.notices.some(n => n.kind === 'past'));
+    assert.equal(bw.buildPlan(data, { date: '2026-12-30', now: NOW }).notices.length, 0);
+});
+
+test('holiday exceptions change the plan and surface a note', () => {
+    const closed = bw.buildPlan(data, { date: '2026-12-24', now: NOW });
+    assert.ok(!closed.shows.some(s => s.show.id === 'fake-lottery-show'));
+    const holiday = bw.buildPlan(data, { date: '2026-12-25', now: NOW });
+    const a = holiday.shows.find(s => s.show.id === 'fake-lottery-show');
+    assert.deepEqual(a.performances, [{ time: '14:00', slot: 'matinee' }]);
+    assert.match(a.exceptionNote, /Holiday schedule/);
+});
+
+test('unknown prices and times show as null, never as guesses', () => {
+    const plan = bw.buildPlan(data, { date: '2026-12-30', slot: 'evening', now: NOW });
+    const unknown = plan.groups.dayBefore.find(i => i.policy.type === 'in-person-lottery');
+    assert.equal(unknown.window.opens, null);
+    assert.equal(unknown.window.closes, null);
+    assert.equal(unknown.policy.price, null);
+    assert.equal(unknown.status, 'unknown');
+    assert.equal(bw.formatInstant(unknown.window.opens), 'Not confirmed');
+    assert.equal(unknown.policy.confidence, 'conflicting');
+});
+
+test('a show with no policies is listed as having no discount policy', () => {
+    const d = clone(data);
+    d.shows.push({
+        id: 'bare', title: 'Bare Show', category: 'broadway', theatre: 'T', address: 'A',
+        officialUrl: 'https://example.com', opens: '2026-01-01', closes: null,
+        weeklySchedule: { wed: ['19:30'] }, scheduleExceptions: [], scheduleSourceUrl: 'https://example.com',
+        scheduleLastVerified: '2026-12-29', policies: []
+    });
+    const plan = bw.buildPlan(d, { date: '2026-12-30', now: NOW });
+    assert.deepEqual(plan.noPolicy.map(n => n.show.id), ['bare']);
+});
+
+// ---------- filters ----------
+
+const allItems = plan => [].concat(plan.groups.dayBefore, plan.groups.morningOf, plan.groups.beforeCurtain);
+
+test('category filter keeps Broadway or Off-Broadway only', () => {
+    const off = bw.buildPlan(data, { date: '2026-12-30', now: NOW, filters: { category: 'off-broadway' } });
+    assert.deepEqual([...new Set(allItems(off).map(i => i.show.id))], ['fake-box-office-show']);
+    const b = bw.buildPlan(data, { date: '2026-12-30', now: NOW, filters: { category: 'broadway' } });
+    assert.ok(allItems(b).every(i => i.show.category === 'broadway'));
+});
+
+test('method filter keeps only the chosen methods', () => {
+    const plan = bw.buildPlan(data, { date: '2026-12-30', now: NOW, filters: { methods: ['digital-rush', 'standing-room'] } });
+    assert.deepEqual([...new Set(allItems(plan).map(i => i.policy.type))].sort(), ['digital-rush', 'standing-room']);
+});
+
+test('max price filter drops dearer options but keeps unknown prices', () => {
+    const plan = bw.buildPlan(data, { date: '2026-12-30', now: NOW, filters: { maxPrice: 35 } });
+    const prices = allItems(plan).map(i => i.policy.price);
+    assert.ok(prices.every(p => p === null || p <= 35));
+    assert.ok(prices.includes(null));
+    assert.ok(prices.includes(35));
+    assert.ok(!prices.includes(45));
+    assert.ok(!prices.includes(40));
+});
+
+test('starred-only keeps just the starred shows', () => {
+    const plan = bw.buildPlan(data, { date: '2026-12-30', now: NOW, filters: { starredOnly: true }, starred: { 'fake-digital-rush-show': true } });
+    assert.deepEqual([...new Set(allItems(plan).map(i => i.show.id))], ['fake-digital-rush-show']);
+});
+
+test('hasSampleData detects fake shows', () => {
+    assert.equal(bw.hasSampleData(data), true);
+    assert.equal(bw.hasSampleData({ shows: [{ id: 'x' }] }), false);
+});
+
+test('formatClock renders 12-hour times', () => {
+    assert.equal(bw.formatClock('00:00'), '12:00 AM');
+    assert.equal(bw.formatClock('14:05'), '2:05 PM');
+    assert.equal(bw.formatClock('19:30'), '7:30 PM');
+});

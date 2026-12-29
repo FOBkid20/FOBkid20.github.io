@@ -9,7 +9,8 @@ const PAGE_FILES = {
     'index.html': path.join(ROOT, 'index.html'),
     'pages/professional.html': path.join(ROOT, 'pages', 'professional.html'),
     'pages/personal.html': path.join(ROOT, 'pages', 'personal.html'),
-    'pages/Happiness.html': path.join(ROOT, 'pages', 'Happiness.html')
+    'pages/Happiness.html': path.join(ROOT, 'pages', 'Happiness.html'),
+    'pages/broadway.html': path.join(ROOT, 'pages', 'broadway.html')
 };
 
 function pageExists(pageKey) {
