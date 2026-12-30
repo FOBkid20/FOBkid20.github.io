@@ -291,6 +291,8 @@
                     if (filters.hideClosed && isClosed) { plan.hiddenClosed += 1; return; }
                     var item = {
                         id: itemId(show.id, idx, dateStr, perf.time),
+                        date: dateStr,
+                        policyIndex: idx,
                         show: show,
                         policy: policy,
                         performance: perf,
@@ -331,6 +333,51 @@
         });
         out.sort();
         return max ? out.slice(0, max) : out;
+    }
+
+    var DIGITAL_TYPES = { 'digital-lottery': true, 'digital-rush': true };
+
+    // The to-do list across all chosen dates: everything still open now (soonest
+    // deadline first), then what opens later, day by day, then what has no
+    // confirmed time. Closed options are left out. Items that share a window
+    // (for example a matinee and an evening lottery that both close at 3 PM
+    // the day before) become one entry listing every performance it covers.
+    function buildSummary(plans) {
+        var merged = {};
+        var order = [];
+        plans.forEach(function (plan) {
+            GROUP_ORDER.forEach(function (g) {
+                plan.groups[g].forEach(function (item) {
+                    if (item.status === 'closed') return;
+                    var key = [item.show.id, item.policyIndex, item.window.opens, item.window.closes].join('|');
+                    if (!merged[key]) {
+                        merged[key] = { show: item.show, policy: item.policy, window: item.window, status: item.status, performances: [], ids: [] };
+                        order.push(key);
+                    }
+                    merged[key].performances.push({ date: item.date, time: item.performance.time, slot: item.performance.slot });
+                    merged[key].ids.push(item.id);
+                });
+            });
+        });
+        var entries = order.map(function (k) { return merged[k]; });
+        var openNow = entries.filter(function (e) { return e.status === 'open'; });
+        var unconfirmed = entries.filter(function (e) { return e.status !== 'open' && e.window.opens == null; });
+        var later = entries.filter(function (e) { return e.status !== 'open' && e.window.opens != null; });
+        function byTitle(a, b) { return a.show.title < b.show.title ? -1 : a.show.title > b.show.title ? 1 : 0; }
+        openNow.sort(function (a, b) {
+            var ac = a.window.closes == null ? Infinity : a.window.closes;
+            var bc = b.window.closes == null ? Infinity : b.window.closes;
+            return ac - bc || byTitle(a, b);
+        });
+        later.sort(function (a, b) { return a.window.opens - b.window.opens || byTitle(a, b); });
+        var days = [];
+        later.forEach(function (e) {
+            var d = nyParts(e.window.opens).date;
+            if (!days.length || days[days.length - 1].date !== d) days.push({ date: d, entries: [] });
+            days[days.length - 1].entries.push(e);
+        });
+        unconfirmed.sort(byTitle);
+        return { openNow: openNow, days: days, unconfirmed: unconfirmed, total: entries.length };
     }
 
     function hasActiveFilters(f) {
@@ -568,10 +615,77 @@
         }
     }
 
+    // "Tue 9:00 AM", or with the date when it falls on another day than ref.
+    function whenText(ms, refDate) {
+        var p = nyParts(ms);
+        var clock = formatClock(p.time);
+        return p.date === refDate ? clock : formatDateShort(p.date) + ' ' + clock;
+    }
+
+    function summaryAction(e, refDate) {
+        var p = e.policy;
+        var w = e.window;
+        var opens = w.opens == null ? null : whenText(w.opens, refDate);
+        var closes = w.closes == null ? null : whenText(w.closes, refDate);
+        var label = METHOD_LABELS[p.type] || p.type;
+        if (DIGITAL_TYPES[p.type] && /lottery/.test(p.type)) {
+            if (opens && closes) return 'Enter the ' + label.toLowerCase() + ' between ' + opens + ' and ' + closes + '.';
+            if (opens) return 'Enter the ' + label.toLowerCase() + ' from ' + opens + ' (closing time not confirmed).';
+            return 'Enter the ' + label.toLowerCase() + ' (times not confirmed).';
+        }
+        if (DIGITAL_TYPES[p.type]) return (opens ? 'Opens ' + opens + '.' : 'Opening time not confirmed.');
+        var where = (p.platform || (e.show.theatre + ' box office')) + (e.show.address ? ', ' + e.show.address : '');
+        var when = opens ? 'from ' + opens : '(time not confirmed)';
+        return 'Go to ' + where + ' ' + when + (p.onlyIfSoldOut ? ', only if the show is sold out.' : '.');
+    }
+
+    function summaryEntry(e, refDate, ui) {
+        var p = e.policy;
+        var forText = e.performances.map(function (pf) {
+            return formatDateShort(pf.date) + ' ' + formatClock(pf.time) + ' ' + (pf.slot === 'matinee' ? 'matinee' : 'evening');
+        }).join('; ');
+        var price = typeof p.price === 'number' ? ' \u00B7 $' + p.price : '';
+        var allDone = e.ids.every(function (id) { return ui.state.done[id]; });
+        var box = el('input', { type: 'checkbox', id: 'sum-' + e.ids[0].replace(/[^a-zA-Z0-9]/g, '-') });
+        box.checked = allDone;
+        box.addEventListener('change', function () { e.ids.forEach(function (id) { ui.toggleDone(id, box.checked, true); }); ui.refresh(); });
+        var kids = [
+            el('p', { class: 'bw-sum-title' }, [link(e.show.officialUrl, e.show.title), ' \u00B7 ' + (METHOD_LABELS[p.type] || p.type) + price]),
+            el('p', { class: 'bw-sum-do', text: summaryAction(e, refDate) }),
+            el('p', { class: 'bw-sub', text: 'For ' + forText })
+        ];
+        if (DIGITAL_TYPES[p.type] && p.url) kids.push(el('p', {}, [link(p.url, 'Open ' + (p.platform || hostLabel(p.url)))]));
+        if (p.confidence === 'conflicting') kids.push(el('p', { class: 'bw-conflict', text: 'Sources disagree on this offer; check it before relying on it.' }));
+        kids.push(el('label', { class: 'bw-done', for: box.id }, [box, ' Done']));
+        return el('li', { class: 'bw-sum-item' + (allDone ? ' is-done' : '') }, kids);
+    }
+
+    function renderSummary(plans, ui, container) {
+        container.textContent = '';
+        if (!plans.length) return;
+        var sum = buildSummary(plans);
+        container.appendChild(el('h2', { text: 'Your schedule' }));
+        if (!sum.total) {
+            container.appendChild(el('p', { class: 'bw-sum-empty', text: 'Nothing left to enter or line up for on these dates.' }));
+            return;
+        }
+        container.appendChild(el('p', { class: 'bw-hint', text: 'Everything above that you can still act on, in the order to do it. Tick Done as you go. Use Choose shows to narrow it down.' }));
+        function section(title, entries, refDate) {
+            if (!entries.length) return;
+            var ul = el('ul', { class: 'bw-sum-list' });
+            entries.forEach(function (e) { ul.appendChild(summaryEntry(e, refDate, ui)); });
+            container.appendChild(el('section', { class: 'bw-sum-day' }, [el('h3', { text: title }), ul]));
+        }
+        section('Open right now', sum.openNow, plans[0].today);
+        sum.days.forEach(function (d) { section(formatDateLong(d.date), d.entries, d.date); });
+        section('Times not confirmed', sum.unconfirmed, plans[0].today);
+    }
+
     function init() {
         var root = document.getElementById('bw-app');
         if (!root) return;
         var results = document.getElementById('bw-results');
+        var summaryBox = document.getElementById('bw-summary');
         var banner = document.getElementById('bw-banner');
         var dateInput = document.getElementById('bw-date');
         var state = loadState();
@@ -665,6 +779,7 @@
             results.textContent = '';
             if (hiddenCount() === (data.shows || []).length) {
                 results.appendChild(el('p', { class: 'bw-empty', text: 'No shows are selected. Open "Choose shows" and tick at least one.' }));
+                summaryBox.textContent = '';
                 return;
             }
             var maxRaw = document.getElementById('bw-max-price').value;
@@ -678,6 +793,7 @@
                 excludedShows: state.hidden
             };
             var now = Date.now();
+            var plans = [];
             dates.forEach(function (d) {
                 var plan = buildPlan(data, { date: d, slot: slot, filters: filters, starred: state.starred, now: now });
                 var box = results;
@@ -686,7 +802,9 @@
                     results.appendChild(box);
                 }
                 renderPlan(plan, ui, box);
+                plans.push(plan);
             });
+            renderSummary(plans, ui, summaryBox);
         }
 
         var ui = {
@@ -697,11 +815,12 @@
                 saveState(state);
                 render();
             },
-            toggleDone: function (id, on) {
+            toggleDone: function (id, on, quiet) {
                 if (on) state.done[id] = true; else delete state.done[id];
                 saveState(state);
-                render();
-            }
+                if (!quiet) render();
+            },
+            refresh: function () { render(); }
         };
 
         dateInput.value = dates[0];
@@ -770,7 +889,7 @@
             slotOf: slotOf, performancesOn: performancesOn, runStatusOn: runStatusOn, isStale: isStale,
             resolveTimeSpec: resolveTimeSpec, policyWindow: policyWindow, windowStatus: windowStatus,
             policyAppliesTo: policyAppliesTo, actionGroup: actionGroup, passesFilters: passesFilters, normalizeDates: normalizeDates,
-            buildPlan: buildPlan, hasSampleData: hasSampleData, coverageWindow: coverageWindow, formatInstant: formatInstant,
+            buildPlan: buildPlan, buildSummary: buildSummary, hasSampleData: hasSampleData, coverageWindow: coverageWindow, formatInstant: formatInstant,
             formatClock: formatClock, describeStatus: describeStatus
         };
     }

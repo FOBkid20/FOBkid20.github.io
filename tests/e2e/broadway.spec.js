@@ -160,6 +160,20 @@ test.describe('broadway planner', () => {
         expect(titles.every(x => x.includes(title))).toBe(true);
     });
 
+    test('the summary at the bottom lists what to do, with links, and Done can be ticked', async ({ page }) => {
+        await openPlanner(page);
+        await expect(page.locator('#bw-summary h2')).toHaveText('Your schedule');
+        const items = page.locator('#bw-summary .bw-sum-item');
+        expect(await items.count()).toBeGreaterThan(0);
+        await expect(page.locator('#bw-summary .bw-sum-do').first()).toContainText(/Enter|Go to|Opens/);
+        await expect(page.locator('#bw-summary .bw-sum-day h3').first()).toBeVisible();
+        await items.first().getByLabel('Done').check();
+        await expect(page.locator('#bw-summary .bw-sum-item.is-done')).toHaveCount(1);
+        await page.reload();
+        await page.locator('#bw-date').fill(DATE);
+        await expect(page.locator('#bw-summary .bw-sum-item.is-done')).toHaveCount(1);
+    });
+
     test.describe('real data', () => {
         test('the banner says which dates the schedules cover', async ({ page }) => {
             await page.goto('/pages/broadway.html');

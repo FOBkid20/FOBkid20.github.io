@@ -323,7 +323,7 @@ html.dark-mode .bw-conf-conflicting, html.dark-mode .bw-stale {
     line-height: 1.6;
 }
 
-.bw-empty {
+.bw-empty, .bw-sum-empty {
     font-style: italic;
 }
 
@@ -437,3 +437,15 @@ html.dark-mode .bw-day-title { border-top-color: #a8dbdb; }
 .bw-shows > summary::-webkit-details-marker { display: none; }
 .bw-shows > summary::before { content: '\25B8'; display: inline-block; width: 1.25rem; }
 .bw-shows[open] > summary::before { content: '\25BE'; }
+
+/* schedule summary */
+.bw-summary { margin-top: 3rem; padding-top: 1.5rem; border-top: 3px double #111133; }
+html.dark-mode .bw-summary { border-top-color: #a8dbdb; }
+.bw-sum-day { margin-bottom: 1.5rem; }
+.bw-sum-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+.bw-sum-item { padding: .75rem 1rem; border: 1px solid #111133; border-radius: 12px; }
+html.dark-mode .bw-sum-item { border-color: #a8dbdb; }
+.bw-sum-item p, .bw-sum-item .bw-sub { margin: 0 0 .35rem; padding: 0; line-height: 1.4; }
+.bw-sum-title { font-weight: bold; }
+.bw-sum-item.is-done { opacity: .55; }
+.bw-sum-item.is-done .bw-sum-title { text-decoration: line-through; }

@@ -537,3 +537,28 @@ test('shows the user unticks are left out of the plan, including the "schedule n
     const unfiltered = bw.buildPlan(real, { date: '2026-12-30', slot: 'evening', now });
     assert.ok([].concat(unfiltered.groups.dayBefore).some(i => i.show.id === 'wicked'));
 });
+
+test('the summary lists what is open now by deadline, then later steps day by day, and leaves out closed ones', () => {
+    const now = at('2026-12-29', '10:00');
+    const plans = ['2026-12-30', '2026-12-31'].map(d => bw.buildPlan(real, { date: d, slot: 'either', now }));
+    const sum = bw.buildSummary(plans);
+    assert.ok(sum.total > 0);
+    const all = [].concat(sum.openNow, ...sum.days.map(d => d.entries), sum.unconfirmed);
+    assert.ok(all.every(e => e.status !== 'closed'));
+    // Wicked's lottery (open 9 AM to 3 PM the day before) is open now and covers the matinee and the evening show on the 30th.
+    const wicked = sum.openNow.find(e => e.show.id === 'wicked' && e.policy.type === 'digital-lottery' && e.performances.some(p => p.date === '2026-12-30'));
+    assert.ok(wicked);
+    assert.deepEqual(wicked.performances.filter(p => p.date === '2026-12-30').map(p => p.slot).sort(), ['evening', 'matinee']);
+    // Open-now entries are ordered by closing time, and later days are in date order.
+    const closes = sum.openNow.map(e => e.window.closes == null ? Infinity : e.window.closes);
+    assert.deepEqual(closes, closes.slice().sort((a, b) => a - b));
+    const dayDates = sum.days.map(d => d.date);
+    assert.deepEqual(dayDates, dayDates.slice().sort());
+    sum.days.forEach(d => d.entries.forEach(e => assert.equal(bw.nyParts(e.window.opens).date, d.date)));
+});
+
+test('the summary is empty when everything has closed', () => {
+    const now = at('2026-12-30', '23:30');
+    const sum = bw.buildSummary([bw.buildPlan(real, { date: '2026-12-30', slot: 'either', now })]);
+    assert.equal(sum.openNow.length + sum.unconfirmed.length, 0);
+});
