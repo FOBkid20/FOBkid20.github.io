@@ -495,3 +495,24 @@ test('Lucky Seat lotteries close on the day, with weekend and Monday times uncon
     assert.equal(iso(bw.policyWindow(lottery, '2026-12-30', '19:00').closes), '2026-12-30T14:30:00.000Z');
     assert.equal(bw.policyWindow(lottery, '2027-01-02', '19:00').closes, null);
 });
+
+test('hiding closed options drops closed lotteries and finished performances but keeps open and upcoming ones', () => {
+    // Wednesday 30 December, 8 PM: the matinee is over and the day-before lotteries closed yesterday.
+    const now = at('2026-12-30', '20:00');
+    const all = bw.buildPlan(real, { date: '2026-12-30', slot: 'either', now });
+    const flat = p => [].concat(p.groups.dayBefore, p.groups.morningOf, p.groups.beforeCurtain);
+    assert.ok(flat(all).some(i => i.status === 'closed'), 'closed items are shown by default');
+    const hidden = bw.buildPlan(real, { date: '2026-12-30', slot: 'either', now, filters: { hideClosed: true } });
+    assert.ok(flat(hidden).length > 0);
+    assert.ok(flat(hidden).every(i => i.status !== 'closed'));
+    assert.equal(flat(hidden).length + hidden.hiddenClosed, flat(all).length);
+    assert.equal(all.hiddenClosed, 0);
+    // Items that are still open or upcoming are kept.
+    assert.deepEqual(flat(hidden).map(i => i.id), flat(all).filter(i => i.status !== 'closed').map(i => i.id));
+});
+
+test('hiding closed options does not turn hidden items into "no discount policy found"', () => {
+    const plan = bw.buildPlan(real, { date: '2026-12-29', slot: 'either', now: at('2026-12-30', '12:00'), filters: { hideClosed: true } });
+    assert.equal(plan.noPolicy.filter(n => n.show.id === 'wicked').length, 0);
+    assert.ok(plan.hiddenClosed > 0);
+});

@@ -95,6 +95,19 @@ test.describe('broadway planner', () => {
         await expect(page).toHaveURL(/personal\.html#jobs-community$/);
     });
 
+    test('the hide-closed box removes closed options and says so when nothing is left', async ({ page }) => {
+        await useSample(page);
+        await page.goto('/pages/broadway.html');
+        await page.locator('#bw-date').fill('2026-03-04'); // already past, so everything has closed
+        await expect(page.locator('.bw-card').first()).toBeVisible();
+        await expect(page.locator('#bw-hide-closed')).not.toBeChecked();
+        await page.locator('#bw-hide-closed').check();
+        await expect(page.locator('.bw-card')).toHaveCount(0);
+        await expect(page.locator('.bw-empty')).toContainText('has closed');
+        await page.locator('#bw-hide-closed').uncheck();
+        await expect(page.locator('.bw-card').first()).toBeVisible();
+    });
+
     test.describe('real data', () => {
         test('the banner says which dates the schedules cover', async ({ page }) => {
             await page.goto('/pages/broadway.html');

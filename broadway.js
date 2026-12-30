@@ -251,7 +251,8 @@
             groups: { dayBefore: [], morningOf: [], beforeCurtain: [] },
             noPolicy: [],
             shows: [],
-            unconfirmed: []
+            unconfirmed: [],
+            hiddenClosed: 0
         };
 
         if (dateStr < plan.today) plan.notices.push({ kind: 'past', text: 'That date has already passed in New York.' });
@@ -285,6 +286,8 @@
                     if (!policyAppliesTo(policy, perf.slot)) return;
                     if (!passesFilters(show, policy, filters)) return;
                     var win = policyWindow(policy, dateStr, perf.time);
+                    var isClosed = now > curtain || windowStatus(now, win.opens, win.closes) === 'closed';
+                    if (filters.hideClosed && isClosed) { plan.hiddenClosed += 1; return; }
                     var item = {
                         id: itemId(show.id, idx, dateStr, perf.time),
                         show: show,
@@ -319,7 +322,7 @@
     }
 
     function hasActiveFilters(f) {
-        return !!(f && ((f.methods && f.methods.length) || typeof f.maxPrice === 'number'));
+        return !!(f && ((f.methods && f.methods.length) || typeof f.maxPrice === 'number' || f.hideClosed));
     }
 
     // The earliest and latest dates any show's schedule is confirmed for, or
@@ -543,7 +546,7 @@
         }
 
         if (!any) {
-            out.appendChild(el('p', { class: 'bw-empty', text: plan.shows.length ? 'No options match these filters.' : 'No shows are performing on ' + formatDateLong(plan.date) + ' for that time of day.' }));
+            out.appendChild(el('p', { class: 'bw-empty', text: plan.hiddenClosed ? 'Every option for this date has closed. Untick "Hide closed options" to see them.' : plan.shows.length ? 'No options match these filters.' : 'No shows are performing on ' + formatDateLong(plan.date) + ' for that time of day.' }));
         }
     }
 
@@ -570,7 +573,8 @@
                     category: document.getElementById('bw-category').value,
                     methods: methodsSelected(),
                     maxPrice: maxRaw === '' ? undefined : Number(maxRaw),
-                    starredOnly: document.getElementById('bw-starred-only').checked
+                    starredOnly: document.getElementById('bw-starred-only').checked,
+                    hideClosed: document.getElementById('bw-hide-closed').checked
                 },
                 starred: state.starred,
                 now: Date.now()
