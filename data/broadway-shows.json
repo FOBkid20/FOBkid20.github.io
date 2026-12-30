@@ -1888,6 +1888,469 @@
       ]
     },
     {
+      "id": "harry-potter",
+      "title": "Harry Potter and the Cursed Child",
+      "category": "broadway",
+      "theatre": "Lyric Theatre",
+      "address": "214 W. 43rd St.",
+      "officialUrl": "https://broadway.harrypottertheplay.com/ticket-information",
+      "opens": null,
+      "closes": null,
+      "weeklySchedule": null,
+      "scheduleExceptions": [],
+      "performancesCoverage": {
+        "from": "2026-12-28",
+        "to": "2027-01-03",
+        "lastVerified": "2026-12-30"
+      },
+      "performances": [
+        {
+          "date": "2026-12-28",
+          "times": [
+            "19:00"
+          ]
+        },
+        {
+          "date": "2026-12-29",
+          "times": [
+            "13:00",
+            "19:00"
+          ]
+        },
+        {
+          "date": "2026-12-30",
+          "times": [
+            "13:00",
+            "19:00"
+          ]
+        },
+        {
+          "date": "2027-01-02",
+          "times": [
+            "14:00",
+            "20:00"
+          ]
+        },
+        {
+          "date": "2027-01-03",
+          "times": [
+            "15:00"
+          ]
+        }
+      ],
+      "scheduleSourceUrl": "https://playbill.com/article/weekly-schedule-of-current-broadway-shows",
+      "scheduleLastVerified": "2026-12-30",
+      "policies": [
+        {
+          "type": "digital-lottery",
+          "platform": "TodayTix app",
+          "url": "https://broadway.harrypottertheplay.com/friday-forty/",
+          "price": 40,
+          "priceNote": null,
+          "ticketLimit": 2,
+          "eligibility": null,
+          "opens": {
+            "weekdayBefore": "mon",
+            "time": "00:01"
+          },
+          "closes": {
+            "weekdayBefore": "fri",
+            "time": "13:00"
+          },
+          "drawings": [],
+          "claimMinutes": 60,
+          "onlyIfSoldOut": false,
+          "appliesTo": "all",
+          "notes": "Friday Forty: a weekly lottery for the following week's performances, entered in the TodayTix app from Monday 12:01 AM to Friday 1 PM ET. Winners are told between 1 and 5 PM that Friday. Playbill adds a limit of two tickets and one hour to claim.",
+          "sourceUrl": "https://broadway.harrypottertheplay.com/friday-forty/",
+          "alsoConfirmedBy": [
+            "https://playbill.com/article/broadway-rush-lottery-and-standing-room-only-policies-com-116003"
+          ],
+          "lastVerified": "2026-12-30",
+          "confidence": "official",
+          "winnersNote": "Notified Friday between 1 and 5 PM"
+        }
+      ]
+    },
+    {
+      "id": "stranger-things",
+      "title": "Stranger Things: The First Shadow",
+      "category": "broadway",
+      "theatre": "Marquis Theatre",
+      "address": "210 W. 46th St.",
+      "officialUrl": "https://broadway.strangerthingsonstage.com/",
+      "opens": null,
+      "closes": null,
+      "weeklySchedule": null,
+      "scheduleExceptions": [],
+      "performancesCoverage": {
+        "from": "2026-12-28",
+        "to": "2027-01-03",
+        "lastVerified": "2026-12-30"
+      },
+      "performances": [
+        {
+          "date": "2026-12-28",
+          "times": [
+            "19:00"
+          ]
+        },
+        {
+          "date": "2026-12-29",
+          "times": [
+            "19:00"
+          ]
+        },
+        {
+          "date": "2026-12-30",
+          "times": [
+            "13:00",
+            "19:00"
+          ]
+        },
+        {
+          "date": "2027-01-02",
+          "times": [
+            "13:00",
+            "19:00"
+          ]
+        },
+        {
+          "date": "2027-01-03",
+          "times": [
+            "13:00",
+            "19:00"
+          ]
+        }
+      ],
+      "scheduleSourceUrl": "https://playbill.com/article/weekly-schedule-of-current-broadway-shows",
+      "scheduleLastVerified": "2026-12-30",
+      "policies": []
+    },
+    {
+      "id": "dolly",
+      "title": "Dolly: A True Original Musical",
+      "category": "broadway",
+      "theatre": "St. James Theatre",
+      "address": "246 W. 44th St.",
+      "officialUrl": "https://www.luckyseat.com/shows/dolly-newyork-2026Nov",
+      "opens": null,
+      "closes": null,
+      "weeklySchedule": null,
+      "scheduleExceptions": [],
+      "performancesCoverage": {
+        "from": "2026-12-28",
+        "to": "2027-01-03",
+        "lastVerified": "2026-12-30"
+      },
+      "performances": [
+        {
+          "date": "2026-12-28",
+          "times": [
+            "20:00"
+          ]
+        },
+        {
+          "date": "2026-12-29",
+          "times": [
+            "14:00",
+            "20:00"
+          ]
+        },
+        {
+          "date": "2026-12-30",
+          "times": [
+            "14:00",
+            "20:00"
+          ]
+        },
+        {
+          "date": "2027-01-01",
+          "times": [
+            "19:00"
+          ]
+        },
+        {
+          "date": "2027-01-02",
+          "times": [
+            "14:00",
+            "20:00"
+          ]
+        }
+      ],
+      "scheduleSourceUrl": "https://playbill.com/article/weekly-schedule-of-current-broadway-shows",
+      "scheduleLastVerified": "2026-12-30",
+      "policies": [
+        {
+          "type": "digital-lottery",
+          "platform": "Lucky Seat",
+          "url": "https://www.luckyseat.com/shows/dolly-newyork-2026Nov",
+          "price": 45,
+          "priceNote": null,
+          "ticketLimit": 2,
+          "eligibility": null,
+          "opens": {
+            "unconfirmed": true
+          },
+          "closes": {
+            "unconfirmed": true
+          },
+          "drawings": [],
+          "claimMinutes": null,
+          "onlyIfSoldOut": false,
+          "appliesTo": "all",
+          "notes": "A Lucky Seat lottery for $45 tickets, up to two per winner. Playbill describes entries closing at 10:30 AM the day before (the Friday before for weekend shows), but Playbill's Lucky Seat timing proved out of date for The Book of Mormon, so I am not showing times. The show's own site could not be read, so this rests on Playbill.",
+          "sourceUrl": "https://playbill.com/article/broadway-rush-lottery-and-standing-room-only-policies-com-116003",
+          "alsoConfirmedBy": [],
+          "lastVerified": "2026-12-30",
+          "confidence": "secondary",
+          "winnersNote": null
+        },
+        {
+          "type": "in-person-rush",
+          "platform": "St. James Theatre box office",
+          "url": "https://playbill.com/article/broadway-rush-lottery-and-standing-room-only-policies-com-116003",
+          "price": 45,
+          "priceNote": null,
+          "ticketLimit": 2,
+          "eligibility": null,
+          "opens": {
+            "dayOffset": 0,
+            "time": "10:00",
+            "byWeekday": {
+              "sun": {
+                "dayOffset": 0,
+                "time": "12:00"
+              }
+            }
+          },
+          "closes": null,
+          "drawings": [],
+          "claimMinutes": null,
+          "onlyIfSoldOut": false,
+          "appliesTo": "all",
+          "notes": "First come, first served when the box office opens: 10 AM Monday to Saturday, noon Sunday. The show's own site could not be read, so this rests on Playbill.",
+          "sourceUrl": "https://playbill.com/article/broadway-rush-lottery-and-standing-room-only-policies-com-116003",
+          "alsoConfirmedBy": [],
+          "lastVerified": "2026-12-30",
+          "confidence": "secondary"
+        }
+      ]
+    },
+    {
+      "id": "galileo",
+      "title": "Galileo",
+      "category": "broadway",
+      "theatre": "Sam S. Shubert Theatre",
+      "address": "225 W. 44th St.",
+      "officialUrl": "https://broadwaydirect.com/show/galileo/",
+      "opens": null,
+      "closes": null,
+      "weeklySchedule": null,
+      "scheduleExceptions": [],
+      "performancesCoverage": {
+        "from": "2026-12-28",
+        "to": "2027-01-03",
+        "lastVerified": "2026-12-30"
+      },
+      "performances": [
+        {
+          "date": "2026-12-28",
+          "times": [
+            "19:00"
+          ]
+        },
+        {
+          "date": "2026-12-29",
+          "times": [
+            "19:00"
+          ]
+        },
+        {
+          "date": "2026-12-30",
+          "times": [
+            "13:00",
+            "19:00"
+          ]
+        },
+        {
+          "date": "2027-01-01",
+          "times": [
+            "19:00"
+          ]
+        },
+        {
+          "date": "2027-01-02",
+          "times": [
+            "14:00",
+            "20:00"
+          ]
+        },
+        {
+          "date": "2027-01-03",
+          "times": [
+            "15:00"
+          ]
+        }
+      ],
+      "scheduleSourceUrl": "https://playbill.com/article/weekly-schedule-of-current-broadway-shows",
+      "scheduleLastVerified": "2026-12-30",
+      "policies": [
+        {
+          "type": "digital-lottery",
+          "platform": "Telecharge Lottery + Rush",
+          "url": "https://rush.telecharge.com/",
+          "price": 45,
+          "priceNote": null,
+          "ticketLimit": 2,
+          "eligibility": null,
+          "opens": {
+            "dayOffset": -1,
+            "time": "00:00"
+          },
+          "closes": {
+            "dayOffset": -1,
+            "time": "15:00"
+          },
+          "drawings": [
+            {
+              "dayOffset": -1,
+              "time": "10:00"
+            },
+            {
+              "dayOffset": -1,
+              "time": "15:00"
+            }
+          ],
+          "claimMinutes": 300,
+          "onlyIfSoldOut": false,
+          "appliesTo": "all",
+          "notes": "Entries open at 12 AM and close at 3 PM the day before; winners are drawn at 10 AM and 3 PM and have five hours to claim and pay online. The show's own site could not be read, so this rests on Playbill.",
+          "sourceUrl": "https://playbill.com/article/broadway-rush-lottery-and-standing-room-only-policies-com-116003",
+          "alsoConfirmedBy": [],
+          "lastVerified": "2026-12-30",
+          "confidence": "secondary",
+          "winnersNote": "Notified by email after each drawing"
+        },
+        {
+          "type": "in-person-rush",
+          "platform": "Sam S. Shubert Theatre box office",
+          "url": "https://playbill.com/article/broadway-rush-lottery-and-standing-room-only-policies-com-116003",
+          "price": 45,
+          "priceNote": null,
+          "ticketLimit": 2,
+          "eligibility": null,
+          "opens": {
+            "dayOffset": 0,
+            "time": "10:00",
+            "byWeekday": {
+              "sun": {
+                "dayOffset": 0,
+                "time": "12:00"
+              }
+            }
+          },
+          "closes": null,
+          "drawings": [],
+          "claimMinutes": null,
+          "onlyIfSoldOut": false,
+          "appliesTo": "all",
+          "notes": "At the box office from 10 AM Monday to Saturday and noon Sunday, subject to availability. The show's own site could not be read, so this rests on Playbill.",
+          "sourceUrl": "https://playbill.com/article/broadway-rush-lottery-and-standing-room-only-policies-com-116003",
+          "alsoConfirmedBy": [],
+          "lastVerified": "2026-12-30",
+          "confidence": "secondary"
+        }
+      ]
+    },
+    {
+      "id": "just-in-time",
+      "title": "Just in Time",
+      "category": "broadway",
+      "theatre": "Circle in the Square Theatre",
+      "address": "235 W. 50th St.",
+      "officialUrl": "https://www.broadway.com/shows/just-in-time/",
+      "opens": null,
+      "closes": null,
+      "weeklySchedule": null,
+      "scheduleExceptions": [],
+      "performancesCoverage": {
+        "from": "2026-12-28",
+        "to": "2027-01-03",
+        "lastVerified": "2026-12-30"
+      },
+      "performances": [
+        {
+          "date": "2026-12-28",
+          "times": [
+            "19:00"
+          ]
+        },
+        {
+          "date": "2026-12-29",
+          "times": [
+            "14:00",
+            "20:00"
+          ]
+        },
+        {
+          "date": "2026-12-30",
+          "times": [
+            "14:00",
+            "20:00"
+          ]
+        },
+        {
+          "date": "2027-01-02",
+          "times": [
+            "14:00",
+            "20:00"
+          ]
+        },
+        {
+          "date": "2027-01-03",
+          "times": [
+            "15:00"
+          ]
+        }
+      ],
+      "scheduleSourceUrl": "https://playbill.com/article/weekly-schedule-of-current-broadway-shows",
+      "scheduleLastVerified": "2026-12-30",
+      "policies": [
+        {
+          "type": "in-person-rush",
+          "platform": "Circle in the Square Theatre box office",
+          "url": "https://playbill.com/article/broadway-rush-lottery-and-standing-room-only-policies-com-116003",
+          "price": 40,
+          "priceNote": null,
+          "ticketLimit": 2,
+          "eligibility": null,
+          "opens": {
+            "dayOffset": 0,
+            "time": "10:00",
+            "byWeekday": {
+              "sun": {
+                "dayOffset": 0,
+                "time": "12:00"
+              }
+            }
+          },
+          "closes": null,
+          "drawings": [],
+          "claimMinutes": null,
+          "onlyIfSoldOut": false,
+          "appliesTo": "all",
+          "notes": "First come, first served when the box office opens: 10 AM Monday to Saturday, noon Sunday. In person only. Two sources agree: Playbill's policy list and its 2025 announcement article. The show's own site could not be read, so this rests on Playbill.",
+          "sourceUrl": "https://playbill.com/article/broadway-rush-lottery-and-standing-room-only-policies-com-116003",
+          "alsoConfirmedBy": [
+            "https://playbill.com/article/heres-how-to-get-40-tickets-to-just-in-time-on-broadway"
+          ],
+          "lastVerified": "2026-12-30",
+          "confidence": "secondary"
+        }
+      ]
+    },
+    {
       "id": "seven-guitars",
       "title": "August Wilson's Seven Guitars",
       "category": "off-broadway",
