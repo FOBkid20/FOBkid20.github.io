@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
-const PAGES = ['/index.html', '/pages/professional.html', '/pages/personal.html', '/pages/Happiness.html'];
+const PAGES = ['/index.html', '/pages/professional.html', '/pages/personal.html', '/pages/Happiness.html', '/pages/broadway.html'];
 
 for (const url of PAGES) {
     test(`no console errors or warnings on ${url}`, async ({ page }) => {
