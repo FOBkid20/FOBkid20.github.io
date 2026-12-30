@@ -362,8 +362,8 @@ test('a date outside the schedule coverage lists shows as "schedule not confirme
     const plan = bw.buildPlan(real, { date: '2027-01-20', slot: 'either', now });
     assert.equal(plan.shows.length, 0); // Seven Guitars closed on 17 January
     assert.deepEqual(plan.unconfirmed.map(u => u.show.id).sort(), [
-        'book-of-mormon', 'chicago', 'hamilton', 'lion-king', 'little-shop-of-horrors',
-        'play-that-goes-wrong', 'traitorz', 'view-from-the-bridge', 'wicked'
+        'aladdin', 'book-of-mormon', 'chicago', 'hadestown', 'hamilton', 'lion-king', 'little-shop-of-horrors',
+        'maybe-happy-ending', 'mj', 'play-that-goes-wrong', 'six', 'traitorz', 'view-from-the-bridge', 'wicked'
     ]);
     assert.equal(plan.groups.dayBefore.length + plan.groups.morningOf.length + plan.groups.beforeCurtain.length, 0);
 });
@@ -378,9 +378,9 @@ test('shows that have closed are hidden, not listed as unconfirmed', () => {
 
 test('a confirmed dark day drops the Broadway shows but keeps shows that do play', () => {
     const plan = bw.buildPlan(real, { date: '2026-12-31', now: at('2026-12-30', '10:00') });
-    // Thursday 31 December is dark for every Broadway show, and that is a confirmed fact, not a gap.
-    assert.deepEqual(plan.shows.map(s => s.show.id), ['seven-guitars']);
-    const broadway = ['wicked', 'hamilton', 'chicago', 'book-of-mormon', 'lion-king'];
+    // Thursday 31 December is dark for most Broadway shows (Aladdin plays a 1 PM matinee), and that is a confirmed fact, not a gap.
+    assert.deepEqual(plan.shows.map(s => s.show.id).sort(), ['aladdin', 'seven-guitars']);
+    const broadway = ['wicked', 'hamilton', 'chicago', 'book-of-mormon', 'lion-king', 'hadestown', 'six', 'mj', 'maybe-happy-ending'];
     assert.ok(plan.unconfirmed.every(u => !broadway.includes(u.show.id)));
 });
 
@@ -430,7 +430,7 @@ test('disagreeing sources are shown as conflicting with no price', () => {
     const plan = bw.buildPlan(real, { date: '2026-12-30', slot: 'evening', now });
     const all = [].concat(plan.groups.dayBefore, plan.groups.morningOf, plan.groups.beforeCurtain);
     const conflicting = all.filter(i => i.policy.confidence === 'conflicting');
-    assert.deepEqual(conflicting.map(i => i.show.id).sort(), ['book-of-mormon', 'lion-king']);
+    assert.deepEqual(conflicting.map(i => i.show.id).sort(), ['book-of-mormon', 'lion-king', 'maybe-happy-ending']);
     conflicting.forEach(i => {
         assert.equal(i.policy.price, null);
         assert.ok(i.policy.conflictingSourceUrls.length >= 2);

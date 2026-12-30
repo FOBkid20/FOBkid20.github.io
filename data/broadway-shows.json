@@ -572,6 +572,617 @@
       ]
     },
     {
+      "id": "aladdin",
+      "title": "Aladdin",
+      "category": "broadway",
+      "theatre": "New Amsterdam Theatre",
+      "address": "214 W. 42nd St.",
+      "officialUrl": "https://www.aladdinthemusical.com/",
+      "opens": null,
+      "closes": null,
+      "weeklySchedule": null,
+      "scheduleExceptions": [],
+      "performancesCoverage": {
+        "from": "2026-12-28",
+        "to": "2027-01-03",
+        "lastVerified": "2026-12-30"
+      },
+      "performances": [
+        {
+          "date": "2026-12-28",
+          "times": [
+            "14:00"
+          ]
+        },
+        {
+          "date": "2026-12-29",
+          "times": [
+            "14:00",
+            "19:00"
+          ]
+        },
+        {
+          "date": "2026-12-30",
+          "times": [
+            "14:00",
+            "19:00"
+          ]
+        },
+        {
+          "date": "2026-12-31",
+          "times": [
+            "13:00"
+          ]
+        },
+        {
+          "date": "2027-01-02",
+          "times": [
+            "14:00",
+            "19:30"
+          ]
+        },
+        {
+          "date": "2027-01-03",
+          "times": [
+            "15:00"
+          ]
+        }
+      ],
+      "scheduleSourceUrl": "https://playbill.com/article/weekly-schedule-of-current-broadway-shows",
+      "scheduleLastVerified": "2026-12-30",
+      "policies": [
+        {
+          "type": "digital-lottery",
+          "platform": "Aladdin lottery page",
+          "url": "https://www.aladdinthemusical.com/lottery",
+          "price": 45,
+          "priceNote": null,
+          "ticketLimit": 2,
+          "eligibility": null,
+          "opens": {
+            "dayOffset": -1,
+            "time": "09:00"
+          },
+          "closes": {
+            "dayOffset": -1,
+            "time": "15:00"
+          },
+          "drawings": [],
+          "claimMinutes": 60,
+          "onlyIfSoldOut": false,
+          "appliesTo": "all",
+          "notes": "Entries open at 9 AM and close at 3 PM the day before. Winners get 60 minutes to pay by credit card and need photo ID; entrants must be 18 or older. The show's own site blocks automated access, so this rests on Playbill alone.",
+          "sourceUrl": "https://playbill.com/article/broadway-rush-lottery-and-standing-room-only-policies-com-116003",
+          "alsoConfirmedBy": [],
+          "lastVerified": "2026-12-30",
+          "confidence": "secondary",
+          "winnersNote": null
+        }
+      ]
+    },
+    {
+      "id": "hadestown",
+      "title": "Hadestown",
+      "category": "broadway",
+      "theatre": "Walter Kerr Theatre",
+      "address": "219 W. 48th St.",
+      "officialUrl": "https://hadestown.com/tickets",
+      "opens": null,
+      "closes": null,
+      "weeklySchedule": null,
+      "scheduleExceptions": [],
+      "performancesCoverage": {
+        "from": "2026-12-28",
+        "to": "2027-01-03",
+        "lastVerified": "2026-12-30"
+      },
+      "performances": [
+        {
+          "date": "2026-12-28",
+          "times": [
+            "19:00"
+          ]
+        },
+        {
+          "date": "2026-12-29",
+          "times": [
+            "14:00",
+            "19:30"
+          ]
+        },
+        {
+          "date": "2026-12-30",
+          "times": [
+            "14:00"
+          ]
+        },
+        {
+          "date": "2027-01-01",
+          "times": [
+            "19:00"
+          ]
+        },
+        {
+          "date": "2027-01-02",
+          "times": [
+            "14:00",
+            "19:30"
+          ]
+        },
+        {
+          "date": "2027-01-03",
+          "times": [
+            "15:00"
+          ]
+        }
+      ],
+      "scheduleSourceUrl": "https://playbill.com/article/weekly-schedule-of-current-broadway-shows",
+      "scheduleLastVerified": "2026-12-30",
+      "policies": [
+        {
+          "type": "digital-lottery",
+          "platform": "Lucky Seat",
+          "url": "https://hadestown.com/tickets",
+          "price": 49,
+          "priceNote": null,
+          "ticketLimit": 2,
+          "eligibility": null,
+          "opens": {
+            "unconfirmed": true
+          },
+          "closes": {
+            "unconfirmed": true
+          },
+          "drawings": [],
+          "claimMinutes": null,
+          "onlyIfSoldOut": false,
+          "appliesTo": "all",
+          "notes": "The show's site confirms a $49 digital lottery but gives no times. Playbill describes entries closing at 9:30 AM the day before, but Playbill's Lucky Seat timing proved out of date for The Book of Mormon, so I am not showing times.",
+          "sourceUrl": "https://hadestown.com/tickets",
+          "alsoConfirmedBy": [
+            "https://playbill.com/article/broadway-rush-lottery-and-standing-room-only-policies-com-116003"
+          ],
+          "lastVerified": "2026-12-30",
+          "confidence": "official",
+          "winnersNote": "Notified by email or text"
+        },
+        {
+          "type": "standing-room",
+          "platform": "Walter Kerr Theatre box office",
+          "url": "https://hadestown.com/tickets",
+          "price": 39,
+          "priceNote": null,
+          "ticketLimit": 2,
+          "eligibility": null,
+          "opens": {
+            "unconfirmed": true
+          },
+          "closes": null,
+          "drawings": [],
+          "claimMinutes": null,
+          "onlyIfSoldOut": true,
+          "appliesTo": "all",
+          "notes": "Box office, day of the performance, only when sold out. Limit of 2 per person. Playbill gives start times of noon for matinees and 5 PM for evening shows; the page cannot show per-show times yet, so the time is left unconfirmed.",
+          "sourceUrl": "https://hadestown.com/tickets",
+          "alsoConfirmedBy": [
+            "https://playbill.com/article/broadway-rush-lottery-and-standing-room-only-policies-com-116003"
+          ],
+          "lastVerified": "2026-12-30",
+          "confidence": "official"
+        }
+      ]
+    },
+    {
+      "id": "six",
+      "title": "SIX",
+      "category": "broadway",
+      "theatre": "Lena Horne Theatre",
+      "address": "256 W. 47th St.",
+      "officialUrl": "https://sixonbroadway.com/lottery/",
+      "opens": null,
+      "closes": null,
+      "weeklySchedule": null,
+      "scheduleExceptions": [],
+      "performancesCoverage": {
+        "from": "2026-12-28",
+        "to": "2027-01-03",
+        "lastVerified": "2026-12-30"
+      },
+      "performances": [
+        {
+          "date": "2026-12-28",
+          "times": [
+            "19:00"
+          ]
+        },
+        {
+          "date": "2026-12-29",
+          "times": [
+            "14:00",
+            "19:00"
+          ]
+        },
+        {
+          "date": "2026-12-30",
+          "times": [
+            "14:00",
+            "19:00"
+          ]
+        },
+        {
+          "date": "2027-01-02",
+          "times": [
+            "15:00",
+            "20:00"
+          ]
+        },
+        {
+          "date": "2027-01-03",
+          "times": [
+            "14:00",
+            "19:00"
+          ]
+        }
+      ],
+      "scheduleSourceUrl": "https://playbill.com/article/weekly-schedule-of-current-broadway-shows",
+      "scheduleLastVerified": "2026-12-30",
+      "policies": [
+        {
+          "type": "digital-lottery",
+          "platform": "Broadway Direct",
+          "url": "https://lottery.broadwaydirect.com/show/six-ny/",
+          "price": 45,
+          "priceNote": null,
+          "ticketLimit": 2,
+          "eligibility": null,
+          "opens": {
+            "dayOffset": -1,
+            "time": "09:00"
+          },
+          "closes": {
+            "dayOffset": -1,
+            "time": "18:00"
+          },
+          "drawings": [],
+          "claimMinutes": 60,
+          "onlyIfSoldOut": false,
+          "appliesTo": "all",
+          "notes": "Entries open at 9 AM and close at 6 PM the day before. One entry per person and up to two tickets per winner. Playbill adds that winners have 60 minutes to pay. The Broadway Direct entry page blocks automated access, so the rules come from the show's site.",
+          "sourceUrl": "https://sixonbroadway.com/lottery/",
+          "alsoConfirmedBy": [
+            "https://playbill.com/article/broadway-rush-lottery-and-standing-room-only-policies-com-116003"
+          ],
+          "lastVerified": "2026-12-30",
+          "confidence": "official",
+          "winnersNote": "Notified by email"
+        },
+        {
+          "type": "student-rush",
+          "platform": "Lena Horne Theatre box office",
+          "url": "https://playbill.com/article/broadway-rush-lottery-and-standing-room-only-policies-com-116003",
+          "price": 35,
+          "priceNote": null,
+          "ticketLimit": 2,
+          "eligibility": "Valid student ID",
+          "opens": {
+            "dayOffset": 0,
+            "time": "10:00",
+            "byWeekday": {
+              "sun": {
+                "dayOffset": 0,
+                "time": "12:00"
+              }
+            }
+          },
+          "closes": null,
+          "drawings": [],
+          "claimMinutes": null,
+          "onlyIfSoldOut": false,
+          "appliesTo": "all",
+          "notes": "Day of the performance with a valid student ID: 10 AM Monday to Saturday, noon Sunday. Only Playbill lists this; the show's own pages do not mention student rush.",
+          "sourceUrl": "https://playbill.com/article/broadway-rush-lottery-and-standing-room-only-policies-com-116003",
+          "alsoConfirmedBy": [],
+          "lastVerified": "2026-12-30",
+          "confidence": "secondary"
+        },
+        {
+          "type": "standing-room",
+          "platform": "Lena Horne Theatre box office",
+          "url": "https://sixonbroadway.com/faq/",
+          "price": 49,
+          "priceNote": null,
+          "ticketLimit": 2,
+          "eligibility": null,
+          "opens": {
+            "dayOffset": 0,
+            "time": "10:00",
+            "byWeekday": {
+              "sun": {
+                "dayOffset": 0,
+                "time": "12:00"
+              }
+            }
+          },
+          "closes": null,
+          "drawings": [],
+          "claimMinutes": null,
+          "onlyIfSoldOut": true,
+          "appliesTo": "all",
+          "notes": "Box office only, day of the performance, when the show is sold out. The show's site gives the price; the 10 AM (noon Sunday) start time is from Playbill.",
+          "sourceUrl": "https://sixonbroadway.com/faq/",
+          "alsoConfirmedBy": [
+            "https://playbill.com/article/broadway-rush-lottery-and-standing-room-only-policies-com-116003"
+          ],
+          "lastVerified": "2026-12-30",
+          "confidence": "official"
+        }
+      ]
+    },
+    {
+      "id": "mj",
+      "title": "MJ the Musical",
+      "category": "broadway",
+      "theatre": "Neil Simon Theatre",
+      "address": "250 W. 52nd St.",
+      "officialUrl": "https://www.mjthemusical.com/",
+      "opens": null,
+      "closes": null,
+      "weeklySchedule": null,
+      "scheduleExceptions": [],
+      "performancesCoverage": {
+        "from": "2026-12-28",
+        "to": "2027-01-03",
+        "lastVerified": "2026-12-30"
+      },
+      "performances": [
+        {
+          "date": "2026-12-28",
+          "times": [
+            "19:00"
+          ]
+        },
+        {
+          "date": "2026-12-29",
+          "times": [
+            "13:00",
+            "19:00"
+          ]
+        },
+        {
+          "date": "2026-12-30",
+          "times": [
+            "13:00",
+            "19:00"
+          ]
+        },
+        {
+          "date": "2027-01-02",
+          "times": [
+            "14:00",
+            "20:00"
+          ]
+        },
+        {
+          "date": "2027-01-03",
+          "times": [
+            "15:00"
+          ]
+        }
+      ],
+      "scheduleSourceUrl": "https://playbill.com/article/weekly-schedule-of-current-broadway-shows",
+      "scheduleLastVerified": "2026-12-30",
+      "policies": [
+        {
+          "type": "digital-lottery",
+          "platform": "Broadway Direct",
+          "url": "https://lottery.broadwaydirect.com/show/mj-ny/",
+          "price": 49,
+          "priceNote": null,
+          "ticketLimit": 2,
+          "eligibility": null,
+          "opens": {
+            "dayOffset": -1,
+            "time": "09:00"
+          },
+          "closes": {
+            "dayOffset": -1,
+            "time": "15:00"
+          },
+          "drawings": [],
+          "claimMinutes": 60,
+          "onlyIfSoldOut": false,
+          "appliesTo": "all",
+          "notes": "Entries open at 9 AM and close at 3 PM the day before. Winners have 60 minutes to pay online by credit card and need photo ID. The show's own site says nothing about a lottery and the Broadway Direct page blocks automated access, so this rests on Playbill alone.",
+          "sourceUrl": "https://playbill.com/article/broadway-rush-lottery-and-standing-room-only-policies-com-116003",
+          "alsoConfirmedBy": [],
+          "lastVerified": "2026-12-30",
+          "confidence": "secondary"
+        }
+      ]
+    },
+    {
+      "id": "maybe-happy-ending",
+      "title": "Maybe Happy Ending",
+      "category": "broadway",
+      "theatre": "Belasco Theatre",
+      "address": "111 W. 44th St.",
+      "officialUrl": "https://www.maybehappyending.com/tickets/",
+      "opens": null,
+      "closes": null,
+      "weeklySchedule": null,
+      "scheduleExceptions": [],
+      "performancesCoverage": {
+        "from": "2026-12-28",
+        "to": "2027-01-03",
+        "lastVerified": "2026-12-30"
+      },
+      "performances": [
+        {
+          "date": "2026-12-28",
+          "times": [
+            "19:00"
+          ]
+        },
+        {
+          "date": "2026-12-29",
+          "times": [
+            "19:00"
+          ]
+        },
+        {
+          "date": "2026-12-30",
+          "times": [
+            "14:00",
+            "19:00"
+          ]
+        },
+        {
+          "date": "2027-01-02",
+          "times": [
+            "14:00",
+            "19:00"
+          ]
+        },
+        {
+          "date": "2027-01-03",
+          "times": [
+            "14:00",
+            "19:00"
+          ]
+        }
+      ],
+      "scheduleSourceUrl": "https://playbill.com/article/weekly-schedule-of-current-broadway-shows",
+      "scheduleLastVerified": "2026-12-30",
+      "policies": [
+        {
+          "type": "digital-lottery",
+          "platform": "Telecharge Lottery + Rush",
+          "url": "https://rush.telecharge.com/",
+          "price": 20.64,
+          "priceNote": null,
+          "ticketLimit": 2,
+          "eligibility": null,
+          "opens": {
+            "dayOffset": -1,
+            "time": "00:00"
+          },
+          "closes": {
+            "dayOffset": -1,
+            "time": "15:00"
+          },
+          "drawings": [
+            {
+              "dayOffset": -1,
+              "time": "10:00"
+            },
+            {
+              "dayOffset": -1,
+              "time": "15:00"
+            }
+          ],
+          "claimMinutes": 300,
+          "onlyIfSoldOut": false,
+          "appliesTo": "all",
+          "notes": "The show's site says winners are drawn the day before at 10 AM and 3 PM, for up to two $20.64 tickets. Playbill gives the 12 AM opening and 3 PM close, and five hours to claim and pay.",
+          "sourceUrl": "https://www.maybehappyending.com/tickets/",
+          "alsoConfirmedBy": [
+            "https://playbill.com/article/broadway-rush-lottery-and-standing-room-only-policies-com-116003"
+          ],
+          "lastVerified": "2026-12-30",
+          "confidence": "official",
+          "winnersNote": "Notified by email after each drawing"
+        },
+        {
+          "type": "digital-rush",
+          "platform": "Telecharge Lottery + Rush",
+          "url": "https://rush.telecharge.com/",
+          "price": 49,
+          "priceNote": null,
+          "ticketLimit": 2,
+          "eligibility": null,
+          "opens": {
+            "dayOffset": 0,
+            "time": "11:00"
+          },
+          "closes": null,
+          "drawings": [],
+          "claimMinutes": null,
+          "onlyIfSoldOut": false,
+          "appliesTo": "all",
+          "notes": "Online at 11 AM on the day of the performance. Only Playbill lists this; the show's own site mentions only in-person rush.",
+          "sourceUrl": "https://playbill.com/article/broadway-rush-lottery-and-standing-room-only-policies-com-116003",
+          "alsoConfirmedBy": [],
+          "lastVerified": "2026-12-30",
+          "confidence": "secondary"
+        },
+        {
+          "type": "in-person-rush",
+          "platform": "Belasco Theatre box office",
+          "url": "https://www.maybehappyending.com/faqs/",
+          "price": 49,
+          "priceNote": null,
+          "ticketLimit": 2,
+          "eligibility": null,
+          "opens": {
+            "dayOffset": 0,
+            "time": "10:00",
+            "byWeekday": {
+              "sun": {
+                "dayOffset": 0,
+                "time": "12:00"
+              }
+            }
+          },
+          "closes": null,
+          "drawings": [],
+          "claimMinutes": null,
+          "onlyIfSoldOut": false,
+          "appliesTo": "all",
+          "notes": "First come, first served at the box office when it opens: 10 AM Monday to Saturday, noon Sunday. Price includes fees.",
+          "sourceUrl": "https://www.maybehappyending.com/tickets/",
+          "alsoConfirmedBy": [
+            "https://playbill.com/article/broadway-rush-lottery-and-standing-room-only-policies-com-116003",
+            "https://www.maybehappyending.com/faqs/"
+          ],
+          "lastVerified": "2026-12-30",
+          "confidence": "official"
+        },
+        {
+          "type": "standing-room",
+          "platform": "Belasco Theatre box office",
+          "url": "https://www.maybehappyending.com/tickets/",
+          "price": null,
+          "priceNote": null,
+          "ticketLimit": 2,
+          "eligibility": null,
+          "opens": {
+            "dayOffset": 0,
+            "time": "10:00",
+            "byWeekday": {
+              "sun": {
+                "dayOffset": 0,
+                "time": "12:00"
+              }
+            }
+          },
+          "closes": null,
+          "drawings": [],
+          "claimMinutes": null,
+          "onlyIfSoldOut": true,
+          "appliesTo": "all",
+          "notes": "Sold only at the box office on the day, for performances that are otherwise sold out. The show's site says $42 including fees; Playbill says $49.",
+          "sourceUrl": "https://www.maybehappyending.com/tickets/",
+          "alsoConfirmedBy": [],
+          "lastVerified": "2026-12-30",
+          "confidence": "conflicting",
+          "conflictingSourceUrls": [
+            "https://www.maybehappyending.com/tickets/",
+            "https://playbill.com/article/broadway-rush-lottery-and-standing-room-only-policies-com-116003"
+          ]
+        }
+      ]
+    },
+    {
       "id": "seven-guitars",
       "title": "August Wilson's Seven Guitars",
       "category": "off-broadway",
