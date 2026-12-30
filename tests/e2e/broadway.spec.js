@@ -108,6 +108,43 @@ test.describe('broadway planner', () => {
         await expect(page.locator('.bw-card').first()).toBeVisible();
     });
 
+    test('several dates can be compared at once, each under its own heading', async ({ page }) => {
+        await openPlanner(page);
+        await expect(page.locator('.bw-day-title')).toHaveCount(0);
+        await page.locator('#bw-date').fill(DATE); // the same date again: no duplicate
+        await expect(page.locator('.bw-chip')).toHaveCount(1);
+        await page.locator('#bw-date').fill('2027-06-03');
+        await expect(page.locator('.bw-chip')).toHaveCount(2);
+        await expect(page.locator('.bw-day-title')).toHaveText(['Wednesday, June 2, 2027', 'Thursday, June 3, 2027']);
+        await page.getByRole('button', { name: /Remove Wednesday, June 2/ }).click();
+        await expect(page.locator('.bw-chip')).toHaveCount(1);
+        await expect(page.locator('.bw-day-title')).toHaveCount(0);
+        await expect(page.locator('.bw-card').first()).toBeVisible();
+    });
+
+    test('shows can be unticked, searched for and remembered after a reload', async ({ page }) => {
+        await openPlanner(page);
+        const title = await page.locator('.bw-card h3').first().innerText();
+        await page.locator('.bw-shows > summary').click();
+        await expect(page.locator('#bw-shows-summary')).toContainText('3 of 3 selected');
+        await page.locator('#bw-show-list label', { hasText: title }).locator('input').uncheck();
+        await expect(page.locator('#bw-shows-summary')).toContainText('2 of 3 selected');
+        await expect(page.locator('.bw-card h3', { hasText: title })).toHaveCount(0);
+        await page.reload();
+        await page.locator('#bw-date').fill(DATE);
+        await expect(page.locator('#bw-shows-summary')).toContainText('2 of 3 selected');
+        await expect(page.locator('.bw-card h3', { hasText: title })).toHaveCount(0);
+        await page.locator('.bw-shows > summary').click();
+        await page.locator('#bw-show-search').fill('zzzz');
+        await expect(page.locator('#bw-show-list label:visible')).toHaveCount(0);
+        await page.locator('#bw-show-search').fill('');
+        await page.locator('#bw-shows-none').click();
+        await expect(page.locator('.bw-empty')).toContainText('No shows are selected');
+        await page.locator('#bw-shows-all').click();
+        await expect(page.locator('#bw-shows-summary')).toContainText('3 of 3 selected');
+        await expect(page.locator('.bw-card').first()).toBeVisible();
+    });
+
     test.describe('real data', () => {
         test('the banner says which dates the schedules cover', async ({ page }) => {
             await page.goto('/pages/broadway.html');

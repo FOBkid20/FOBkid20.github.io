@@ -70,7 +70,23 @@
               <input type="date" id="bw-date" required>
               <button type="button" id="bw-today" class="bw-btn">Today</button>
             </div>
+            <p class="bw-hint">Pick a date. Pick more dates to compare them side by side (up to 14), and tap the × on a date to remove it.</p>
+            <div id="bw-dates" class="bw-chips" aria-live="polite"></div>
           </div>
+
+          <details class="bw-shows">
+            <summary id="bw-shows-summary">Choose shows</summary>
+            <p class="bw-hint">Untick the shows you don't want results for. Your choices are saved in this browser.</p>
+            <div class="bw-field">
+              <label for="bw-show-search">Find a show</label>
+              <input type="search" id="bw-show-search" placeholder="Type a show name" autocomplete="off">
+            </div>
+            <div class="bw-show-actions">
+              <button type="button" id="bw-shows-all" class="bw-btn">Select all shown</button>
+              <button type="button" id="bw-shows-none" class="bw-btn">Clear all shown</button>
+            </div>
+            <div id="bw-show-list" class="bw-show-list"></div>
+          </details>
 
           <fieldset class="bw-field bw-slots">
             <legend>Show time</legend>

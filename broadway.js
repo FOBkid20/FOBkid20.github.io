@@ -260,6 +260,7 @@
         (data.shows || []).forEach(function (show) {
             if (filters.category && filters.category !== 'all' && show.category !== filters.category) return;
             if (filters.starredOnly && !starred[show.id]) return;
+            if (filters.excludedShows && filters.excludedShows[show.id]) return;
             if (runStatusOn(show, dateStr)) return;
 
             var sched = performancesOn(show, dateStr);
@@ -321,6 +322,17 @@
         return plan;
     }
 
+    // Chosen dates: valid, no repeats, in order, and no more than max of them.
+    function normalizeDates(list, max) {
+        var seen = {};
+        var out = [];
+        (list || []).forEach(function (d) {
+            if (isValidDate(d) && !seen[d]) { seen[d] = true; out.push(d); }
+        });
+        out.sort();
+        return max ? out.slice(0, max) : out;
+    }
+
     function hasActiveFilters(f) {
         return !!(f && ((f.methods && f.methods.length) || typeof f.maxPrice === 'number' || f.hideClosed));
     }
@@ -365,6 +377,12 @@
             .format(new Date(Date.UTC(p[0], p[1] - 1, p[2])));
     }
 
+    function formatDateShort(dateStr) {
+        var p = dateStr.split('-').map(Number);
+        return new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' })
+            .format(new Date(Date.UTC(p[0], p[1] - 1, p[2])));
+    }
+
     function describeStatus(item) {
         var w = item.window;
         if (item.performanceStarted) return 'Closed: this performance has already started';
@@ -382,9 +400,9 @@
         try {
             var raw = window.localStorage.getItem(STORAGE_KEY);
             var s = raw ? JSON.parse(raw) : null;
-            if (s && typeof s === 'object') return { starred: s.starred || {}, done: s.done || {} };
+            if (s && typeof s === 'object') return { starred: s.starred || {}, done: s.done || {}, hidden: s.hidden || {} };
         } catch (e) { /* storage blocked or corrupt: start empty */ }
-        return { starred: {}, done: {} };
+        return { starred: {}, done: {}, hidden: {} };
     }
 
     function saveState(state) {
@@ -491,9 +509,9 @@
         return el('article', { class: 'bw-card' + (ui.state.done[item.id] ? ' is-done' : '') }, children);
     }
 
-    function renderPlan(plan, ui) {
-        var out = ui.results;
-        out.textContent = '';
+    function renderPlan(plan, ui, container) {
+        var out = container || ui.results;
+        if (!container) out.textContent = '';
         plan.notices.forEach(function (n) { out.appendChild(el('p', { class: 'bw-notice', text: n.text })); });
 
         var any = false;
@@ -563,23 +581,94 @@
             return Array.prototype.slice.call(document.querySelectorAll('.bw-method:checked')).map(function (c) { return c.value; });
         }
 
+        var MAX_DATES = 14;
+        var dates = [nyToday(Date.now())];
+        var datesAreDefault = true; // the starting date is replaced by the first date the user picks
+        var chipBox = document.getElementById('bw-dates');
+        var showList = document.getElementById('bw-show-list');
+
+        function drawChips() {
+            chipBox.textContent = '';
+            dates.forEach(function (d) {
+                var chip = el('span', { class: 'bw-chip' }, [el('span', { text: formatDateShort(d) })]);
+                if (dates.length > 1) {
+                    var rm = el('button', { type: 'button', class: 'bw-chip-x', 'aria-label': 'Remove ' + formatDateLong(d), text: '\u00d7' });
+                    rm.addEventListener('click', function () {
+                        dates = dates.filter(function (x) { return x !== d; });
+                        datesAreDefault = false;
+                        drawChips();
+                        render();
+                    });
+                    chip.appendChild(rm);
+                }
+                chipBox.appendChild(chip);
+            });
+        }
+
+        function hiddenCount() {
+            return (data.shows || []).filter(function (sh) { return state.hidden[sh.id]; }).length;
+        }
+
+        function updateShowSummary() {
+            var total = (data.shows || []).length;
+            document.getElementById('bw-shows-summary').textContent = 'Choose shows (' + (total - hiddenCount()) + ' of ' + total + ' selected)';
+        }
+
+        function buildShowPicker() {
+            showList.textContent = '';
+            (data.shows || []).slice().sort(function (a, b) { return a.title.toLowerCase() < b.title.toLowerCase() ? -1 : 1; }).forEach(function (sh) {
+                var cb = el('input', { type: 'checkbox', 'data-show': sh.id });
+                cb.checked = !state.hidden[sh.id];
+                cb.addEventListener('change', function () {
+                    if (cb.checked) delete state.hidden[sh.id]; else state.hidden[sh.id] = true;
+                    saveState(state);
+                    render();
+                });
+                var label = el('label', { class: 'bw-show-opt', 'data-title': sh.title.toLowerCase() }, [cb, ' ' + sh.title]);
+                if (sh.category === 'off-broadway') label.appendChild(el('span', { class: 'bw-tag', text: 'Off-Broadway' }));
+                showList.appendChild(label);
+            });
+        }
+
+        function setVisibleShows(on) {
+            Array.prototype.forEach.call(showList.querySelectorAll('label'), function (label) {
+                if (label.hidden) return;
+                var cb = label.querySelector('input');
+                cb.checked = on;
+                if (on) delete state.hidden[cb.getAttribute('data-show')]; else state.hidden[cb.getAttribute('data-show')] = true;
+            });
+            saveState(state);
+            render();
+        }
+
         function render() {
             if (!data) return;
+            updateShowSummary();
+            results.textContent = '';
+            if (hiddenCount() === (data.shows || []).length) {
+                results.appendChild(el('p', { class: 'bw-empty', text: 'No shows are selected. Open "Choose shows" and tick at least one.' }));
+                return;
+            }
             var maxRaw = document.getElementById('bw-max-price').value;
-            var plan = buildPlan(data, {
-                date: dateInput.value,
-                slot: (document.querySelector('input[name="bw-slot"]:checked') || {}).value || 'either',
-                filters: {
-                    category: document.getElementById('bw-category').value,
-                    methods: methodsSelected(),
-                    maxPrice: maxRaw === '' ? undefined : Number(maxRaw),
-                    starredOnly: document.getElementById('bw-starred-only').checked,
-                    hideClosed: document.getElementById('bw-hide-closed').checked
-                },
-                starred: state.starred,
-                now: Date.now()
+            var slot = (document.querySelector('input[name="bw-slot"]:checked') || {}).value || 'either';
+            var filters = {
+                category: document.getElementById('bw-category').value,
+                methods: methodsSelected(),
+                maxPrice: maxRaw === '' ? undefined : Number(maxRaw),
+                starredOnly: document.getElementById('bw-starred-only').checked,
+                hideClosed: document.getElementById('bw-hide-closed').checked,
+                excludedShows: state.hidden
+            };
+            var now = Date.now();
+            dates.forEach(function (d) {
+                var plan = buildPlan(data, { date: d, slot: slot, filters: filters, starred: state.starred, now: now });
+                var box = results;
+                if (dates.length > 1) {
+                    box = el('section', { class: 'bw-day' }, [el('h2', { class: 'bw-day-title', text: formatDateLong(d) })]);
+                    results.appendChild(box);
+                }
+                renderPlan(plan, ui, box);
             });
-            renderPlan(plan, ui);
         }
 
         var ui = {
@@ -597,20 +686,39 @@
             }
         };
 
-        dateInput.value = nyToday(Date.now());
+        dateInput.value = dates[0];
+        drawChips();
+        // Each date picked is added as a chip; the starting date (today) is replaced by the first pick.
+        function pickDate(d) {
+            if (!isValidDate(d)) return;
+            if (datesAreDefault) { dates = [d]; datesAreDefault = false; } else { dates = normalizeDates(dates.concat(d), MAX_DATES); }
+            drawChips();
+            render();
+        }
+        dateInput.addEventListener('change', function () { pickDate(dateInput.value); });
         Array.prototype.forEach.call(document.querySelectorAll('#bw-controls input, #bw-controls select'), function (c) {
+            if (c === dateInput || c.type === 'search' || c.getAttribute('data-show')) return;
             c.addEventListener('change', render);
             c.addEventListener('input', render);
         });
         document.getElementById('bw-today').addEventListener('click', function () {
             dateInput.value = nyToday(Date.now());
-            render();
+            pickDate(dateInput.value);
+        });
+        document.getElementById('bw-shows-all').addEventListener('click', function () { setVisibleShows(true); });
+        document.getElementById('bw-shows-none').addEventListener('click', function () { setVisibleShows(false); });
+        document.getElementById('bw-show-search').addEventListener('input', function (e) {
+            var q = e.target.value.trim().toLowerCase();
+            Array.prototype.forEach.call(showList.querySelectorAll('label'), function (label) {
+                label.hidden = q !== '' && label.getAttribute('data-title').indexOf(q) === -1;
+            });
         });
 
         fetch('../data/broadway-shows.json')
             .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
             .then(function (json) {
                 data = json;
+                buildShowPicker();
                 if (hasSampleData(json)) {
                     banner.hidden = false;
                     banner.textContent = 'Sample data: these shows and policies are made up to test the planner. Do not rely on them.';
@@ -642,7 +750,7 @@
             weekdayOf: weekdayOf, nyParts: nyParts, nyWallToInstant: nyWallToInstant, nyToday: nyToday,
             slotOf: slotOf, performancesOn: performancesOn, runStatusOn: runStatusOn, isStale: isStale,
             resolveTimeSpec: resolveTimeSpec, policyWindow: policyWindow, windowStatus: windowStatus,
-            policyAppliesTo: policyAppliesTo, actionGroup: actionGroup, passesFilters: passesFilters,
+            policyAppliesTo: policyAppliesTo, actionGroup: actionGroup, passesFilters: passesFilters, normalizeDates: normalizeDates,
             buildPlan: buildPlan, hasSampleData: hasSampleData, coverageWindow: coverageWindow, formatInstant: formatInstant,
             formatClock: formatClock, describeStatus: describeStatus
         };

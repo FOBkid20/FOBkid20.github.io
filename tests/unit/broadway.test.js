@@ -516,3 +516,24 @@ test('hiding closed options does not turn hidden items into "no discount policy 
     assert.equal(plan.noPolicy.filter(n => n.show.id === 'wicked').length, 0);
     assert.ok(plan.hiddenClosed > 0);
 });
+
+test('normalizeDates keeps valid dates once each, in order, up to the limit', () => {
+    assert.deepEqual(bw.normalizeDates(['2027-01-05', '2026-12-30', '2027-01-05', 'nope', '2027-02-30', ''], 14), ['2026-12-30', '2027-01-05']);
+    assert.deepEqual(bw.normalizeDates(['2027-01-03', '2027-01-02', '2027-01-01'], 2), ['2027-01-01', '2027-01-02']);
+    assert.deepEqual(bw.normalizeDates(null, 14), []);
+});
+
+test('shows the user unticks are left out of the plan, including the "schedule not confirmed" list', () => {
+    const now = at('2026-12-29', '10:00');
+    const excluded = { hamilton: true, wicked: true };
+    const covered = bw.buildPlan(real, { date: '2026-12-30', slot: 'evening', now, filters: { excludedShows: excluded } });
+    const all = [].concat(covered.groups.dayBefore, covered.groups.morningOf, covered.groups.beforeCurtain);
+    assert.ok(all.length > 0);
+    assert.ok(all.every(i => !excluded[i.show.id]));
+    assert.ok(covered.shows.every(s => !excluded[s.show.id]));
+    const outside = bw.buildPlan(real, { date: '2027-01-20', slot: 'either', now, filters: { excludedShows: excluded } });
+    assert.ok(outside.unconfirmed.length > 0);
+    assert.ok(outside.unconfirmed.every(u => !excluded[u.show.id]));
+    const unfiltered = bw.buildPlan(real, { date: '2026-12-30', slot: 'evening', now });
+    assert.ok([].concat(unfiltered.groups.dayBefore).some(i => i.show.id === 'wicked'));
+});
