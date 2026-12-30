@@ -145,6 +145,21 @@ test.describe('broadway planner', () => {
         await expect(page.locator('.bw-card').first()).toBeVisible();
     });
 
+    test('the picker can select just the starred shows', async ({ page }) => {
+        await openPlanner(page);
+        await page.locator('.bw-shows > summary').click();
+        await page.locator('#bw-shows-starred').click();
+        await expect(page.locator('#bw-starred-note')).toContainText('not starred any shows');
+        await expect(page.locator('#bw-shows-summary')).toContainText('3 of 3 selected');
+        const title = await page.locator('.bw-card h3').first().innerText();
+        await page.locator('.bw-card', { has: page.locator('h3', { hasText: title }) }).first().getByRole('button', { name: /star/i }).first().click();
+        await page.locator('#bw-shows-starred').click();
+        await expect(page.locator('#bw-shows-summary')).toContainText('1 of 3 selected');
+        const titles = await page.locator('.bw-card h3').allInnerTexts();
+        expect(titles.length).toBeGreaterThan(0);
+        expect(titles.every(x => x.includes(title))).toBe(true);
+    });
+
     test.describe('real data', () => {
         test('the banner says which dates the schedules cover', async ({ page }) => {
             await page.goto('/pages/broadway.html');

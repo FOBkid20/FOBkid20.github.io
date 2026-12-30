@@ -630,6 +630,24 @@
             });
         }
 
+        // Ticks exactly the starred shows. With no stars yet, nothing changes and a note explains why.
+        function selectStarredShows() {
+            var note = document.getElementById('bw-starred-note');
+            var starredIds = (data.shows || []).filter(function (sh) { return state.starred[sh.id]; }).map(function (sh) { return sh.id; });
+            if (!starredIds.length) {
+                note.textContent = 'You have not starred any shows yet. Tap the star on a result to bookmark a show.';
+                return;
+            }
+            note.textContent = '';
+            state.hidden = {};
+            (data.shows || []).forEach(function (sh) { if (!state.starred[sh.id]) state.hidden[sh.id] = true; });
+            Array.prototype.forEach.call(showList.querySelectorAll('input'), function (cb) {
+                cb.checked = !state.hidden[cb.getAttribute('data-show')];
+            });
+            saveState(state);
+            render();
+        }
+
         function setVisibleShows(on) {
             Array.prototype.forEach.call(showList.querySelectorAll('label'), function (label) {
                 if (label.hidden) return;
@@ -705,6 +723,7 @@
             dateInput.value = nyToday(Date.now());
             pickDate(dateInput.value);
         });
+        document.getElementById('bw-shows-starred').addEventListener('click', selectStarredShows);
         document.getElementById('bw-shows-all').addEventListener('click', function () { setVisibleShows(true); });
         document.getElementById('bw-shows-none').addEventListener('click', function () { setVisibleShows(false); });
         document.getElementById('bw-show-search').addEventListener('input', function (e) {
