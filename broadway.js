@@ -25,7 +25,7 @@
         'youth-program': 'morningOf', 'standing-room': 'beforeCurtain'
     };
     var GROUP_LABELS = {
-        dayBefore: 'Day before: enter these',
+        dayBefore: 'Before the day: lotteries to enter',
         morningOf: 'Morning of: rush',
         beforeCurtain: 'Before curtain: standing room and last-minute'
     };
@@ -113,15 +113,34 @@
 
     function slotOf(time) { return time < '17:00' ? 'matinee' : 'evening'; }
 
-    // Performances for a show on a date. A scheduleException replaces the
-    // weekly pattern for that date (an empty `times` means no performance).
+    // Performances for a show on a date, in order of trust: a scheduleException
+    // for that date, then the dated `performances` list (only inside its
+    // `performancesCoverage` window, where a date with no entry is dark), then a
+    // verified `weeklySchedule`. With none of these the schedule is unknown
+    // (`known: false`) and the planner says so rather than guessing.
     function performancesOn(show, dateStr) {
         var exception = null;
         (show.scheduleExceptions || []).forEach(function (e) { if (e.date === dateStr) exception = e; });
-        var times = exception ? (exception.times || []) : ((show.weeklySchedule || {})[weekdayOf(dateStr)] || []);
+        var times = null;
+        var note = null;
+        if (exception) {
+            times = exception.times || [];
+            note = exception.note || 'Schedule exception';
+        } else {
+            var cov = show.performancesCoverage;
+            if (cov && dateStr >= cov.from && dateStr <= cov.to) {
+                var entry = null;
+                (show.performances || []).forEach(function (e) { if (e.date === dateStr) entry = e; });
+                times = entry ? (entry.times || []) : [];
+                note = entry && entry.note ? entry.note : null;
+            } else if (show.weeklySchedule) {
+                times = show.weeklySchedule[weekdayOf(dateStr)] || [];
+            }
+        }
         return {
-            performances: times.slice().sort().map(function (t) { return { time: t, slot: slotOf(t) }; }),
-            exceptionNote: exception ? (exception.note || 'Schedule exception') : null
+            known: times !== null,
+            performances: (times || []).slice().sort().map(function (t) { return { time: t, slot: slotOf(t) }; }),
+            exceptionNote: note
         };
     }
 
@@ -147,6 +166,16 @@
         if (!spec) return null;
         var effective = spec;
         if (spec.byWeekday && spec.byWeekday[weekdayOf(perfDate)]) effective = spec.byWeekday[weekdayOf(perfDate)];
+        if (effective.unconfirmed) return null;
+        if (typeof effective.weekdayBefore === 'string' && isValidTime(effective.time)) {
+            // Weekly windows: the latest `weekdayBefore` strictly before the Monday
+            // that starts the performance's Monday-Sunday week, optionally some
+            // whole weeks earlier.
+            var weekStart = addDays(perfDate, -((WEEKDAYS.indexOf(weekdayOf(perfDate)) + 6) % 7));
+            var day = addDays(weekStart, -1);
+            while (weekdayOf(day) !== effective.weekdayBefore) day = addDays(day, -1);
+            return nyWallToInstant(addDays(day, -7 * (effective.weeksEarlier || 0)), effective.time);
+        }
         if (typeof effective.minutesBeforeCurtain === 'number') {
             return nyWallToInstant(perfDate, perfTime) - effective.minutesBeforeCurtain * 60000;
         }
@@ -220,7 +249,8 @@
             notices: [],
             groups: { dayBefore: [], morningOf: [], beforeCurtain: [] },
             noPolicy: [],
-            shows: []
+            shows: [],
+            unconfirmed: []
         };
 
         if (dateStr < plan.today) plan.notices.push({ kind: 'past', text: 'That date has already passed in New York.' });
@@ -231,6 +261,10 @@
             if (runStatusOn(show, dateStr)) return;
 
             var sched = performancesOn(show, dateStr);
+            if (!sched.known) {
+                plan.unconfirmed.push({ show: show });
+                return;
+            }
             var perfs = sched.performances.filter(function (p) { return slot === 'either' || p.slot === slot; });
             if (!perfs.length) return;
 
@@ -285,6 +319,19 @@
 
     function hasActiveFilters(f) {
         return !!(f && ((f.methods && f.methods.length) || typeof f.maxPrice === 'number'));
+    }
+
+    // The date range every show's schedule is confirmed for (the overlap of the
+    // coverage windows), or null if no show has a dated schedule.
+    function coverageWindow(data) {
+        var from = null;
+        var to = null;
+        (data.shows || []).forEach(function (s) {
+            if (!s.performancesCoverage) return;
+            if (from === null || s.performancesCoverage.from > from) from = s.performancesCoverage.from;
+            if (to === null || s.performancesCoverage.to < to) to = s.performancesCoverage.to;
+        });
+        return from && to && from <= to ? { from: from, to: to } : null;
     }
 
     function hasSampleData(data) {
@@ -356,6 +403,10 @@
         return el('a', { href: href, target: '_blank', rel: 'noopener', text: text });
     }
 
+    function hostLabel(url) {
+        try { return new URL(url).hostname.replace(/^www\./, ''); } catch (e) { return 'Source'; }
+    }
+
     function detailRow(label, value) {
         var v = (typeof value === 'string' || value == null) ? el('span', { text: value == null ? 'Not confirmed' : value }) : value;
         return [el('dt', { text: label }), el('dd', {}, [v])];
@@ -377,14 +428,16 @@
 
         var statusClass = 'bw-status bw-status-' + item.status;
         var rows = [];
-        rows = rows.concat(detailRow('Price', typeof p.price === 'number' ? '$' + p.price + (p.priceNote ? ' (' + p.priceNote + ')' : '') : null));
+        rows = rows.concat(detailRow('Price', typeof p.price === 'number'
+            ? '$' + p.price + (p.priceNote ? ' (' + p.priceNote + ')' : '')
+            : (p.priceNote ? 'Not confirmed (' + p.priceNote + ')' : null)));
         rows = rows.concat(detailRow('Where', p.url ? link(p.url, p.platform || 'Link') : (p.platform || null)));
         rows = rows.concat(detailRow('Opens', formatInstant(item.window.opens)));
         rows = rows.concat(detailRow('Closes', formatInstant(item.window.closes)));
         if (/lottery/.test(p.type)) {
-            var told = item.window.drawings.length
-                ? item.window.drawings.map(formatInstant).join(', ')
-                : null;
+            var told = p.winnersNote
+                ? p.winnersNote
+                : (item.window.drawings.length ? item.window.drawings.map(formatInstant).join(', ') : null);
             rows = rows.concat(detailRow('Winners told', told));
             rows = rows.concat(detailRow('Time to pay', typeof p.claimMinutes === 'number' ? p.claimMinutes + ' minutes' : null));
         }
@@ -395,6 +448,7 @@
         var footer = el('div', { class: 'bw-card-foot' }, [
             el('span', { class: 'bw-badge bw-conf-' + p.confidence, text: CONFIDENCE_LABELS[p.confidence] || 'Source not rated' }),
             p.sourceUrl ? link(p.sourceUrl, 'Source') : null,
+            (p.alsoConfirmedBy || []).length ? el('span', { class: 'bw-also' }, ['Also: '].concat((p.alsoConfirmedBy || []).map(function (u) { return link(u, hostLabel(u)); }).reduce(function (acc, a, i) { if (i) acc.push(', '); acc.push(a); return acc; }, []))) : null,
             el('span', { class: 'bw-checked', text: 'Checked ' + (p.lastVerified || 'never') }),
             item.stale ? el('span', { class: 'bw-badge bw-stale', text: 'Not checked in 30+ days' }) : null
         ]);
@@ -412,7 +466,7 @@
         ];
         if (p.notes) children.push(el('p', { class: 'bw-notes', text: p.notes }));
         if (p.confidence === 'conflicting') {
-            var srcs = (p.conflictingSourceUrls || []).map(function (u, i) { return link(u, 'Source ' + (i + 1)); });
+            var srcs = (p.conflictingSourceUrls || []).map(function (u, i) { return link(u, hostLabel(u)); });
             children.push(el('p', { class: 'bw-conflict' }, ['Sources disagree about this policy; check these before relying on it: '].concat(srcs.reduce(function (acc, a, i) { if (i) acc.push(', '); acc.push(a); return acc; }, []))));
         }
         children.push(el('label', { class: 'bw-done', for: doneBox.id }, [doneBox, ' Done']));
@@ -443,6 +497,22 @@
                 out.appendChild(el('p', { class: 'bw-notice' }, [el('strong', { text: s.show.title + ': ' }), warn.join(' '), ' ', s.show.scheduleSourceUrl ? link(s.show.scheduleSourceUrl, 'Schedule source') : null]));
             }
         });
+
+        if (plan.unconfirmed.length) {
+            any = true;
+            var uc = el('section', { class: 'bw-group' }, [
+                el('h2', { text: 'Schedule not confirmed for this date' }),
+                el('p', { class: 'bw-notice', text: 'I only confirm performance times a week at a time. These shows may be playing on ' + formatDateLong(plan.date) + ', but I can\u2019t tell you when. Check the show\u2019s own calendar.' })
+            ]);
+            plan.unconfirmed.forEach(function (u) {
+                uc.appendChild(el('article', { class: 'bw-card' }, [
+                    el('h3', {}, [link(u.show.officialUrl, u.show.title)]),
+                    el('p', { class: 'bw-sub', text: u.show.theatre }),
+                    u.show.scheduleSourceUrl ? el('p', {}, [link(u.show.scheduleSourceUrl, 'Schedule source')]) : null
+                ]));
+            });
+            out.appendChild(uc);
+        }
 
         if (plan.noPolicy.length) {
             any = true;
@@ -527,7 +597,10 @@
                     banner.textContent = 'Sample data: these shows and policies are made up to test the planner. Do not rely on them.';
                 } else if (json.lastFullReview) {
                     banner.hidden = false;
-                    banner.textContent = 'Policies last fully reviewed ' + json.lastFullReview + '. Always confirm with the show before you go.';
+                    var cov = coverageWindow(json);
+                    banner.textContent = 'Policies last fully reviewed ' + json.lastFullReview + '. ' +
+                        (cov ? 'Performance times are confirmed for ' + cov.from + ' to ' + cov.to + ' only. ' : '') +
+                        'Always confirm with the show before you go.';
                 }
                 render();
             })
@@ -551,7 +624,7 @@
             slotOf: slotOf, performancesOn: performancesOn, runStatusOn: runStatusOn, isStale: isStale,
             resolveTimeSpec: resolveTimeSpec, policyWindow: policyWindow, windowStatus: windowStatus,
             policyAppliesTo: policyAppliesTo, actionGroup: actionGroup, passesFilters: passesFilters,
-            buildPlan: buildPlan, hasSampleData: hasSampleData, formatInstant: formatInstant,
+            buildPlan: buildPlan, hasSampleData: hasSampleData, coverageWindow: coverageWindow, formatInstant: formatInstant,
             formatClock: formatClock, describeStatus: describeStatus
         };
     }

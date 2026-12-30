@@ -1,219 +1,573 @@
 {
-  "isSampleData": true,
-  "lastFullReview": "2026-12-29",
+  "isSampleData": false,
+  "lastFullReview": "2026-12-30",
   "shows": [
     {
-      "id": "fake-lottery-show",
-      "fake": true,
-      "title": "Sample Show A (not real)",
+      "id": "wicked",
+      "title": "Wicked",
       "category": "broadway",
-      "theatre": "Example Theatre",
-      "address": "123 W. 45th St.",
-      "officialUrl": "https://example.com/show-a",
-      "opens": "2026-01-01",
+      "theatre": "Gershwin Theatre",
+      "address": "222 W. 51st St.",
+      "officialUrl": "https://wickedthemusical.com/tickets/",
+      "opens": null,
       "closes": null,
-      "weeklySchedule": {
-        "tue": ["19:00"],
-        "wed": ["14:00", "19:30"],
-        "thu": ["19:00"],
-        "fri": ["20:00"],
-        "sat": ["14:00", "20:00"],
-        "sun": ["15:00"]
+      "weeklySchedule": null,
+      "scheduleExceptions": [],
+      "performancesCoverage": {
+        "from": "2026-12-28",
+        "to": "2027-01-03",
+        "lastVerified": "2026-12-30"
       },
-      "scheduleExceptions": [
-        { "date": "2026-12-24", "times": [], "note": "No performance (sample holiday exception)" },
-        { "date": "2026-12-25", "times": ["14:00"], "note": "Holiday schedule: matinee only (sample)" }
+      "performances": [
+        {
+          "date": "2026-12-28",
+          "times": [
+            "19:00"
+          ]
+        },
+        {
+          "date": "2026-12-29",
+          "times": [
+            "14:00",
+            "19:00"
+          ]
+        },
+        {
+          "date": "2026-12-30",
+          "times": [
+            "14:00",
+            "19:00"
+          ]
+        },
+        {
+          "date": "2027-01-02",
+          "times": [
+            "14:00",
+            "20:00"
+          ]
+        },
+        {
+          "date": "2027-01-03",
+          "times": [
+            "14:00"
+          ]
+        }
       ],
-      "scheduleSourceUrl": "https://example.com/show-a/schedule",
-      "scheduleLastVerified": "2026-12-29",
+      "scheduleSourceUrl": "https://playbill.com/article/weekly-schedule-of-current-broadway-shows",
+      "scheduleLastVerified": "2026-12-30",
       "policies": [
         {
           "type": "digital-lottery",
-          "platform": "Example Lottery App",
-          "url": "https://example.com/show-a/lottery",
-          "price": 45,
-          "priceNote": "Includes fees",
+          "platform": "Broadway Direct",
+          "url": "https://lottery.broadwaydirect.com/show/wicked/",
+          "price": 55,
+          "priceNote": "Includes all fees",
           "ticketLimit": 2,
           "eligibility": null,
-          "opens": { "dayOffset": -1, "time": "00:00" },
-          "closes": { "dayOffset": -1, "time": "15:00" },
-          "drawings": [{ "dayOffset": -1, "time": "15:00" }],
+          "opens": {
+            "dayOffset": -1,
+            "time": "09:00"
+          },
+          "closes": {
+            "dayOffset": -1,
+            "time": "15:00"
+          },
+          "drawings": [],
           "claimMinutes": 60,
           "onlyIfSoldOut": false,
-          "appliesTo": "evening",
-          "notes": "Evening performances. Sample data only.",
-          "sourceUrl": "https://example.com/show-a/policy",
-          "lastVerified": "2026-12-29",
-          "confidence": "official"
-        },
-        {
-          "type": "digital-lottery",
-          "platform": "Example Lottery App",
-          "url": "https://example.com/show-a/lottery",
-          "price": 45,
-          "priceNote": "Includes fees",
-          "ticketLimit": 2,
-          "eligibility": null,
-          "opens": { "dayOffset": -1, "time": "00:00" },
-          "closes": { "dayOffset": -1, "time": "12:00" },
-          "drawings": [{ "dayOffset": -1, "time": "12:00" }],
-          "claimMinutes": 60,
-          "onlyIfSoldOut": false,
-          "appliesTo": "matinee",
-          "notes": "Matinee performances close earlier. Sample data only.",
-          "sourceUrl": "https://example.com/show-a/policy",
-          "lastVerified": "2026-12-29",
-          "confidence": "official"
-        },
-        {
-          "type": "standing-room",
-          "platform": "Box office",
-          "url": "https://example.com/show-a/standing-room",
-          "price": 30,
-          "priceNote": "Cash or card",
-          "ticketLimit": 1,
-          "eligibility": null,
-          "opens": { "minutesBeforeCurtain": 120 },
-          "closes": { "minutesBeforeCurtain": 15 },
-          "drawings": [],
-          "claimMinutes": null,
-          "onlyIfSoldOut": true,
           "appliesTo": "all",
-          "notes": "Only offered when the performance is sold out. Sample data only.",
-          "sourceUrl": "https://example.com/show-a/policy",
-          "lastVerified": "2026-12-29",
-          "confidence": "official"
-        }
-      ]
-    },
-    {
-      "id": "fake-digital-rush-show",
-      "fake": true,
-      "title": "Sample Show B (not real)",
-      "category": "broadway",
-      "theatre": "Sample Playhouse",
-      "address": "456 W. 46th St.",
-      "officialUrl": "https://example.com/show-b",
-      "opens": "2026-01-01",
-      "closes": null,
-      "weeklySchedule": {
-        "wed": ["14:00", "19:30"],
-        "thu": ["19:30"],
-        "fri": ["20:00"],
-        "sat": ["14:00", "20:00"],
-        "sun": ["13:00", "18:30"]
-      },
-      "scheduleExceptions": [],
-      "scheduleSourceUrl": "https://example.com/show-b/schedule",
-      "scheduleLastVerified": "2026-12-29",
-      "policies": [
-        {
-          "type": "digital-rush",
-          "platform": "Example Rush App",
-          "url": "https://example.com/show-b/rush",
-          "price": 40,
-          "priceNote": "Plus fees",
-          "ticketLimit": 2,
-          "eligibility": null,
-          "opens": { "dayOffset": 0, "time": "09:00" },
-          "closes": { "minutesBeforeCurtain": 60 },
-          "drawings": [],
-          "claimMinutes": null,
-          "onlyIfSoldOut": false,
-          "appliesTo": "all",
-          "notes": "Opens at 9 AM on the day of the performance. Sample data only.",
-          "sourceUrl": "https://example.com/show-b/policy",
-          "lastVerified": "2026-12-29",
-          "confidence": "official"
+          "notes": "For select performances. Winners pay online by credit card; the e-ticket is emailed. Entry page blocks automated access, so the rules come from the show's FAQ.",
+          "sourceUrl": "https://wickedthemusical.com/faqs/",
+          "alsoConfirmedBy": [
+            "https://playbill.com/article/broadway-rush-lottery-and-standing-room-only-policies-com-116003",
+            "https://broadwaycheapseats.com/show/wicked"
+          ],
+          "lastVerified": "2026-12-30",
+          "confidence": "official",
+          "winnersNote": "Notified by email after the lottery closes"
         },
-        {
-          "type": "student-rush",
-          "platform": "Box office",
-          "url": "https://example.com/show-b/student",
-          "price": 35,
-          "priceNote": "Cash only",
-          "ticketLimit": 1,
-          "eligibility": "Valid student ID",
-          "opens": { "minutesBeforeCurtain": 150 },
-          "closes": { "minutesBeforeCurtain": 30 },
-          "drawings": [],
-          "claimMinutes": null,
-          "onlyIfSoldOut": false,
-          "appliesTo": "all",
-          "notes": "Sample data only.",
-          "sourceUrl": "https://example.com/show-b/policy",
-          "lastVerified": "2026-12-29",
-          "confidence": "secondary"
-        }
-      ]
-    },
-    {
-      "id": "fake-box-office-show",
-      "fake": true,
-      "title": "Sample Show C (not real)",
-      "category": "off-broadway",
-      "theatre": "Imaginary Black Box",
-      "address": "789 E. 4th St.",
-      "officialUrl": "https://example.com/show-c",
-      "opens": "2026-01-01",
-      "closes": "2027-06-30",
-      "weeklySchedule": {
-        "tue": ["19:00"],
-        "wed": ["19:00"],
-        "thu": ["19:00"],
-        "fri": ["20:00"],
-        "sat": ["15:00", "20:00"],
-        "sun": ["15:00"]
-      },
-      "scheduleExceptions": [],
-      "scheduleSourceUrl": "https://example.com/show-c/schedule",
-      "scheduleLastVerified": "2026-12-29",
-      "policies": [
         {
           "type": "in-person-rush",
-          "platform": "Box office",
-          "url": "https://example.com/show-c/rush",
-          "price": 30,
-          "priceNote": "Cash or card",
+          "platform": "Gershwin Theatre box office",
+          "url": "https://wickedthemusical.com/faqs/",
+          "price": 45,
+          "priceNote": "Includes $2 facility fee",
           "ticketLimit": 2,
           "eligibility": null,
           "opens": {
             "dayOffset": 0,
             "time": "10:00",
-            "byWeekday": { "sun": { "dayOffset": 0, "time": "12:00" } }
+            "byWeekday": {
+              "sun": {
+                "dayOffset": 0,
+                "time": "12:00"
+              }
+            }
           },
-          "closes": { "minutesBeforeCurtain": 30 },
+          "closes": null,
           "drawings": [],
           "claimMinutes": null,
           "onlyIfSoldOut": false,
           "appliesTo": "all",
-          "notes": "Box office opens later on Sundays. Sample data only.",
-          "sourceUrl": "https://example.com/show-c/policy",
-          "lastVerified": "2026-12-29",
+          "notes": "A limited number are sold when the box office opens: 10 AM Monday to Saturday, noon Sunday. Seats may be partial view. No closing time is stated.",
+          "sourceUrl": "https://wickedthemusical.com/faqs/",
+          "alsoConfirmedBy": [
+            "https://playbill.com/article/broadway-rush-lottery-and-standing-room-only-policies-com-116003",
+            "https://broadwaycheapseats.com/show/wicked"
+          ],
+          "lastVerified": "2026-12-30",
           "confidence": "official"
         },
         {
-          "type": "in-person-lottery",
-          "platform": "Box office",
-          "url": "https://example.com/show-c/lottery",
-          "price": null,
+          "type": "student-rush",
+          "platform": "Gershwin Theatre box office",
+          "url": "https://wickedthemusical.com/tickets/",
+          "price": 59,
           "priceNote": null,
-          "ticketLimit": null,
-          "eligibility": null,
+          "ticketLimit": 2,
+          "eligibility": "Valid college or university ID",
           "opens": null,
           "closes": null,
           "drawings": [],
           "claimMinutes": null,
           "onlyIfSoldOut": false,
           "appliesTo": "all",
-          "notes": "Sample of a policy whose sources disagree and whose times are unknown.",
-          "sourceUrl": "https://example.com/show-c/policy",
-          "conflictingSourceUrls": [
-            "https://example.com/source-one",
-            "https://example.com/source-two"
+          "notes": "In person, for select Tuesday to Thursday performances during the current month, subject to availability. No time of sale is stated; check the show's calendar for which dates.",
+          "sourceUrl": "https://wickedthemusical.com/faqs/",
+          "alsoConfirmedBy": [
+            "https://playbill.com/article/broadway-rush-lottery-and-standing-room-only-policies-com-116003"
           ],
-          "lastVerified": "2026-12-29",
-          "confidence": "conflicting"
+          "lastVerified": "2026-12-30",
+          "confidence": "official"
+        }
+      ]
+    },
+    {
+      "id": "hamilton",
+      "title": "Hamilton",
+      "category": "broadway",
+      "theatre": "Richard Rodgers Theatre",
+      "address": "226 W. 46th St.",
+      "officialUrl": "https://hamiltonmusical.com/new-york/",
+      "opens": null,
+      "closes": null,
+      "weeklySchedule": null,
+      "scheduleExceptions": [],
+      "performancesCoverage": {
+        "from": "2026-12-28",
+        "to": "2027-01-03",
+        "lastVerified": "2026-12-30"
+      },
+      "performances": [
+        {
+          "date": "2026-12-28",
+          "times": [
+            "19:00"
+          ]
+        },
+        {
+          "date": "2026-12-29",
+          "times": [
+            "19:00"
+          ]
+        },
+        {
+          "date": "2026-12-30",
+          "times": [
+            "13:00",
+            "19:00"
+          ]
+        },
+        {
+          "date": "2027-01-01",
+          "times": [
+            "19:00"
+          ]
+        },
+        {
+          "date": "2027-01-02",
+          "times": [
+            "13:00",
+            "19:00"
+          ]
+        },
+        {
+          "date": "2027-01-03",
+          "times": [
+            "13:00"
+          ]
+        }
+      ],
+      "scheduleSourceUrl": "https://playbill.com/article/weekly-schedule-of-current-broadway-shows",
+      "scheduleLastVerified": "2026-12-30",
+      "policies": [
+        {
+          "type": "digital-lottery",
+          "platform": "Hamilton app or Lucky Seat",
+          "url": "https://hamiltonmusical.com/new-york/tickets/",
+          "price": 10,
+          "priceNote": "Front row orchestra",
+          "ticketLimit": 2,
+          "eligibility": "18 or older with a photo ID matching the entry name",
+          "opens": {
+            "weekdayBefore": "fri",
+            "weeksEarlier": 1,
+            "time": "10:00"
+          },
+          "closes": {
+            "weekdayBefore": "thu",
+            "time": "12:00"
+          },
+          "drawings": [],
+          "claimMinutes": 120,
+          "onlyIfSoldOut": false,
+          "appliesTo": "all",
+          "notes": "One lottery per week covers the following week's performances: it opens Friday 10 AM and closes the next Thursday at noon. I read \"the following week\" as the Monday to Sunday week containing the performance. One entry per person per performance; tickets are picked up at will call with photo ID.",
+          "sourceUrl": "https://hamiltonmusical.com/new-york/tickets/",
+          "alsoConfirmedBy": [
+            "https://playbill.com/article/broadway-rush-lottery-and-standing-room-only-policies-com-116003",
+            "https://broadwaycheapseats.com/show/hamilton"
+          ],
+          "lastVerified": "2026-12-30",
+          "confidence": "official",
+          "winnersNote": "Thursday 12 PM to 4 PM, by email and push notification"
+        }
+      ]
+    },
+    {
+      "id": "chicago",
+      "title": "Chicago",
+      "category": "broadway",
+      "theatre": "Ambassador Theatre",
+      "address": "219 W. 49th St.",
+      "officialUrl": "https://chicagothemusical.com/",
+      "opens": null,
+      "closes": null,
+      "weeklySchedule": null,
+      "scheduleExceptions": [],
+      "performancesCoverage": {
+        "from": "2026-12-28",
+        "to": "2027-01-03",
+        "lastVerified": "2026-12-30"
+      },
+      "performances": [
+        {
+          "date": "2026-12-28",
+          "times": [
+            "19:00"
+          ]
+        },
+        {
+          "date": "2026-12-29",
+          "times": [
+            "14:00",
+            "19:00"
+          ]
+        },
+        {
+          "date": "2026-12-30",
+          "times": [
+            "14:00",
+            "19:00"
+          ]
+        },
+        {
+          "date": "2027-01-01",
+          "times": [
+            "20:00"
+          ]
+        },
+        {
+          "date": "2027-01-02",
+          "times": [
+            "14:30",
+            "20:00"
+          ]
+        },
+        {
+          "date": "2027-01-03",
+          "times": [
+            "19:00"
+          ]
+        }
+      ],
+      "scheduleSourceUrl": "https://playbill.com/article/weekly-schedule-of-current-broadway-shows",
+      "scheduleLastVerified": "2026-12-30",
+      "policies": [
+        {
+          "type": "in-person-rush",
+          "platform": "Ambassador Theatre box office",
+          "url": "https://playbill.com/article/broadway-rush-lottery-and-standing-room-only-policies-com-116003",
+          "price": 49,
+          "priceNote": "Cash or card",
+          "ticketLimit": 2,
+          "eligibility": null,
+          "opens": {
+            "dayOffset": 0,
+            "time": "10:00",
+            "byWeekday": {
+              "sun": {
+                "dayOffset": 0,
+                "time": "12:00"
+              }
+            }
+          },
+          "closes": null,
+          "drawings": [],
+          "claimMinutes": null,
+          "onlyIfSoldOut": false,
+          "appliesTo": "all",
+          "notes": "First come, first served when the box office opens (10 AM Monday to Saturday, noon Sunday). Playbill lists 25 tickets. The show's own site lists no rush, so this rests on two secondary sources.",
+          "sourceUrl": "https://playbill.com/article/broadway-rush-lottery-and-standing-room-only-policies-com-116003",
+          "alsoConfirmedBy": [
+            "https://broadwaycheapseats.com/show/chicago"
+          ],
+          "lastVerified": "2026-12-30",
+          "confidence": "secondary"
+        },
+        {
+          "type": "standing-room",
+          "platform": "Ambassador Theatre box office",
+          "url": "https://playbill.com/article/broadway-rush-lottery-and-standing-room-only-policies-com-116003",
+          "price": 39,
+          "priceNote": "Cash or card",
+          "ticketLimit": 2,
+          "eligibility": null,
+          "opens": {
+            "dayOffset": 0,
+            "time": "10:00",
+            "byWeekday": {
+              "sun": {
+                "dayOffset": 0,
+                "time": "12:00"
+              }
+            }
+          },
+          "closes": null,
+          "drawings": [],
+          "claimMinutes": null,
+          "onlyIfSoldOut": true,
+          "appliesTo": "all",
+          "notes": "Standing places at the back of the orchestra, sold on the day only if the performance is sold out. Broadway Cheap Seats records the price rising from $27 to $39 in October 2026.",
+          "sourceUrl": "https://playbill.com/article/broadway-rush-lottery-and-standing-room-only-policies-com-116003",
+          "alsoConfirmedBy": [
+            "https://broadwaycheapseats.com/show/chicago"
+          ],
+          "lastVerified": "2026-12-30",
+          "confidence": "secondary"
+        }
+      ]
+    },
+    {
+      "id": "book-of-mormon",
+      "title": "The Book of Mormon",
+      "category": "broadway",
+      "theatre": "Eugene O'Neill Theatre",
+      "address": "230 W. 49th St.",
+      "officialUrl": "https://thebookofmormonmusical.com/",
+      "opens": null,
+      "closes": null,
+      "weeklySchedule": null,
+      "scheduleExceptions": [],
+      "performancesCoverage": {
+        "from": "2026-12-28",
+        "to": "2027-01-03",
+        "lastVerified": "2026-12-30"
+      },
+      "performances": [
+        {
+          "date": "2026-12-28",
+          "times": [
+            "19:00"
+          ]
+        },
+        {
+          "date": "2026-12-29",
+          "times": [
+            "19:00"
+          ]
+        },
+        {
+          "date": "2026-12-30",
+          "times": [
+            "14:00",
+            "19:00"
+          ]
+        },
+        {
+          "date": "2027-01-02",
+          "times": [
+            "14:00",
+            "19:00"
+          ]
+        },
+        {
+          "date": "2027-01-03",
+          "times": [
+            "14:00",
+            "19:00"
+          ]
+        }
+      ],
+      "scheduleSourceUrl": "https://playbill.com/article/weekly-schedule-of-current-broadway-shows",
+      "scheduleLastVerified": "2026-12-30",
+      "policies": [
+        {
+          "type": "digital-lottery",
+          "platform": "Lucky Seat",
+          "url": "https://www.luckyseat.com/shows/thebookofmormon-newyork",
+          "price": 49,
+          "priceNote": "$40 plus $6 service fee and $3 facility fee",
+          "ticketLimit": 2,
+          "eligibility": null,
+          "opens": null,
+          "closes": {
+            "dayOffset": 0,
+            "time": "09:30",
+            "byWeekday": {
+              "sat": {
+                "unconfirmed": true
+              },
+              "sun": {
+                "unconfirmed": true
+              },
+              "mon": {
+                "unconfirmed": true
+              }
+            }
+          },
+          "drawings": [],
+          "claimMinutes": null,
+          "onlyIfSoldOut": false,
+          "appliesTo": "all",
+          "notes": "Lucky Seat's page shows entries closing at 9:30 AM ET on the day of the performance (checked for a Wednesday). Playbill instead says weekday entries close the day before and weekend and Monday entries close the Friday before; Lucky Seat's page does not confirm the Saturday, Sunday and Monday rule, so those closing times are shown as not confirmed. The purchase deadline is in each winner's email.",
+          "sourceUrl": "https://www.luckyseat.com/shows/thebookofmormon-newyork",
+          "alsoConfirmedBy": [
+            "https://broadwaycheapseats.com/show/the-book-of-mormon"
+          ],
+          "lastVerified": "2026-12-30",
+          "confidence": "official",
+          "winnersNote": "Drawings start 10 AM ET and continue through the day as needed"
+        },
+        {
+          "type": "digital-rush",
+          "platform": "TodayTix app",
+          "url": "https://www.todaytix.com/nyc/shows/127-the-book-of-mormon",
+          "price": null,
+          "priceNote": "Playbill says $53, Broadway Cheap Seats says $49",
+          "ticketLimit": 2,
+          "eligibility": null,
+          "opens": {
+            "dayOffset": 0,
+            "time": "09:00"
+          },
+          "closes": null,
+          "drawings": [],
+          "claimMinutes": null,
+          "onlyIfSoldOut": false,
+          "appliesTo": "all",
+          "notes": "First come, first served in the TodayTix app only. TodayTix's website shows \"Rush in app\" without a price, so the price disagreement is unresolved.",
+          "sourceUrl": "https://playbill.com/article/broadway-rush-lottery-and-standing-room-only-policies-com-116003",
+          "alsoConfirmedBy": [],
+          "lastVerified": "2026-12-30",
+          "confidence": "conflicting",
+          "conflictingSourceUrls": [
+            "https://playbill.com/article/broadway-rush-lottery-and-standing-room-only-policies-com-116003",
+            "https://broadwaycheapseats.com/show/the-book-of-mormon"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lion-king",
+      "title": "The Lion King",
+      "category": "broadway",
+      "theatre": "Minskoff Theatre",
+      "address": "1515 Broadway",
+      "officialUrl": "https://lionking.com/tickets/",
+      "opens": null,
+      "closes": null,
+      "weeklySchedule": null,
+      "scheduleExceptions": [],
+      "performancesCoverage": {
+        "from": "2026-12-28",
+        "to": "2027-01-03",
+        "lastVerified": "2026-12-30"
+      },
+      "performances": [
+        {
+          "date": "2026-12-28",
+          "times": [
+            "14:00"
+          ]
+        },
+        {
+          "date": "2026-12-29",
+          "times": [
+            "14:00",
+            "19:00"
+          ]
+        },
+        {
+          "date": "2026-12-30",
+          "times": [
+            "14:00",
+            "19:00"
+          ]
+        },
+        {
+          "date": "2027-01-01",
+          "times": [
+            "19:00"
+          ]
+        },
+        {
+          "date": "2027-01-02",
+          "times": [
+            "14:00",
+            "19:30"
+          ]
+        },
+        {
+          "date": "2027-01-03",
+          "times": [
+            "15:00"
+          ]
+        }
+      ],
+      "scheduleSourceUrl": "https://playbill.com/article/weekly-schedule-of-current-broadway-shows",
+      "scheduleLastVerified": "2026-12-30",
+      "policies": [
+        {
+          "type": "digital-lottery",
+          "platform": "Broadway Direct",
+          "url": "https://lottery.broadwaydirect.com/show/the-lion-king/",
+          "price": null,
+          "priceNote": "Playbill says $60, Broadway Cheap Seats says $35",
+          "ticketLimit": 2,
+          "eligibility": null,
+          "opens": {
+            "dayOffset": -1,
+            "time": "09:00"
+          },
+          "closes": {
+            "dayOffset": -1,
+            "time": "15:00"
+          },
+          "drawings": [],
+          "claimMinutes": 60,
+          "onlyIfSoldOut": false,
+          "appliesTo": "all",
+          "notes": "The two sources agree on the times, the 60 minutes to pay and the limit of two, but disagree on the price. Broadway Direct's entry page blocks automated access, so I could not settle it.",
+          "sourceUrl": "https://playbill.com/article/broadway-rush-lottery-and-standing-room-only-policies-com-116003",
+          "alsoConfirmedBy": [],
+          "lastVerified": "2026-12-30",
+          "confidence": "conflicting",
+          "winnersNote": "Winners are emailed",
+          "conflictingSourceUrls": [
+            "https://playbill.com/article/broadway-rush-lottery-and-standing-room-only-policies-com-116003",
+            "https://broadwaycheapseats.com/show/the-lion-king"
+          ]
         }
       ]
     }

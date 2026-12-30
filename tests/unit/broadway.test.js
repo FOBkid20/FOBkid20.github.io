@@ -6,7 +6,7 @@ const { execFileSync } = require('node:child_process');
 
 const ROOT = path.join(__dirname, '..', '..');
 const bw = require(path.join(ROOT, 'broadway.js'));
-const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'broadway-shows.json'), 'utf8'));
+const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'broadway-sample.json'), 'utf8'));
 
 const iso = ms => new Date(ms).toISOString();
 const at = (date, time) => bw.nyWallToInstant(date, time);
@@ -77,7 +77,7 @@ test('nyParts reports the New York date even when it differs from UTC', () => {
 test('results do not depend on the device time zone', () => {
     const script = `
         const bw = require(${JSON.stringify(path.join(ROOT, 'broadway.js'))});
-        const data = require(${JSON.stringify(path.join(ROOT, 'data', 'broadway-shows.json'))});
+        const data = require(${JSON.stringify(path.join(ROOT, 'tests', 'fixtures', 'broadway-sample.json'))});
         const now = bw.nyWallToInstant('2026-12-29', '10:00');
         const plan = bw.buildPlan(data, { date: '2026-12-30', slot: 'either', now });
         const out = {
@@ -323,4 +323,114 @@ test('formatClock renders 12-hour times', () => {
     assert.equal(bw.formatClock('00:00'), '12:00 AM');
     assert.equal(bw.formatClock('14:05'), '2:05 PM');
     assert.equal(bw.formatClock('19:30'), '7:30 PM');
+});
+
+// ---------- dated schedules, weekly lotteries and unconfirmed times (real data) ----------
+
+const real = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'broadway-shows.json'), 'utf8'));
+const realShow = id => real.shows.find(s => s.id === id);
+const realPolicy = (showId, type) => realShow(showId).policies.find(p => p.type === type);
+
+test('dated performances count only inside the coverage window', () => {
+    const wicked = realShow('wicked');
+    assert.deepEqual(bw.performancesOn(wicked, '2026-12-30'), {
+        known: true,
+        performances: [{ time: '14:00', slot: 'matinee' }, { time: '19:00', slot: 'evening' }],
+        exceptionNote: null
+    });
+    // Thursday 31 December is dark for every show, and that is a confirmed fact, not a gap.
+    const dark = bw.performancesOn(wicked, '2026-12-31');
+    assert.equal(dark.known, true);
+    assert.deepEqual(dark.performances, []);
+    // Outside the window nothing is known, so nothing is guessed from the week before.
+    const outside = bw.performancesOn(wicked, '2027-01-10');
+    assert.equal(outside.known, false);
+    assert.deepEqual(outside.performances, []);
+});
+
+test('coverageWindow is the overlap of every show\'s window', () => {
+    assert.deepEqual(bw.coverageWindow(real), { from: '2026-12-28', to: '2027-01-03' });
+    assert.equal(bw.coverageWindow(data), null); // the fixture uses weekly schedules instead
+    const skewed = clone(real);
+    skewed.shows[1].performancesCoverage = { from: '2026-12-30', to: '2027-01-02', lastVerified: '2026-12-30' };
+    assert.deepEqual(bw.coverageWindow(skewed), { from: '2026-12-30', to: '2027-01-02' });
+});
+
+test('a date outside the schedule coverage lists shows as "schedule not confirmed"', () => {
+    const now = at('2026-12-30', '10:00');
+    const plan = bw.buildPlan(real, { date: '2027-01-10', slot: 'either', now });
+    assert.equal(plan.shows.length, 0);
+    assert.deepEqual(plan.unconfirmed.map(u => u.show.id).sort(), ['book-of-mormon', 'chicago', 'hamilton', 'lion-king', 'wicked']);
+    assert.equal(plan.groups.dayBefore.length + plan.groups.morningOf.length + plan.groups.beforeCurtain.length, 0);
+});
+
+test('a confirmed dark day is empty, not "schedule not confirmed"', () => {
+    const plan = bw.buildPlan(real, { date: '2026-12-31', now: at('2026-12-30', '10:00') });
+    assert.equal(plan.shows.length, 0);
+    assert.equal(plan.unconfirmed.length, 0);
+});
+
+test('weekly lotteries are anchored to the performance\'s Monday-Sunday week', () => {
+    const lottery = realPolicy('hamilton', 'digital-lottery');
+    // Tuesday 5 January 2027: week starts Monday 4 January.
+    const tue = bw.policyWindow(lottery, '2027-01-05', '19:00');
+    assert.equal(iso(tue.opens), '2026-12-25T15:00:00.000Z');  // Friday 25 December, 10:00 EST
+    assert.equal(iso(tue.closes), '2026-12-31T17:00:00.000Z'); // Thursday 31 December, 12:00 EST
+    // Sunday 3 January still belongs to the week that starts Monday 28 December.
+    const sun = bw.policyWindow(lottery, '2027-01-03', '13:00');
+    assert.equal(iso(sun.opens), '2026-12-18T15:00:00.000Z');  // Friday 18 December
+    assert.equal(iso(sun.closes), '2026-12-24T17:00:00.000Z'); // Thursday 24 December
+    // Every day of one week shares the same window.
+    const sat = bw.policyWindow(lottery, '2027-01-09', '19:00');
+    assert.equal(iso(sat.closes), iso(tue.closes));
+});
+
+test('weekly lotteries cross a daylight-saving change correctly', () => {
+    const lottery = realPolicy('hamilton', 'digital-lottery');
+    // Week of Monday 9 March 2026 (clocks went forward on 8 March): closes Thursday 5 March at noon EST.
+    const w = bw.policyWindow(lottery, '2026-03-10', '19:00');
+    assert.equal(iso(w.closes), '2026-03-05T17:00:00.000Z');
+    // Week of Monday 2 November 2026 (clocks went back on 1 November): closes Thursday 29 October at noon EDT.
+    const n = bw.policyWindow(lottery, '2026-11-03', '19:00');
+    assert.equal(iso(n.closes), '2026-10-29T16:00:00.000Z');
+});
+
+test('weekday overrides can mark a time as not confirmed', () => {
+    const lottery = realPolicy('book-of-mormon', 'digital-lottery');
+    const wed = bw.policyWindow(lottery, '2026-12-30', '19:00');
+    assert.equal(iso(wed.closes), '2026-12-30T14:30:00.000Z'); // 9:30 AM EST on the day
+    assert.equal(wed.opens, null);
+    ['2027-01-02', '2027-01-03', '2027-01-04'].forEach(d => { // Saturday, Sunday, Monday
+        assert.equal(bw.policyWindow(lottery, d, '19:00').closes, null, d);
+    });
+});
+
+test('box office opening times differ on Sunday', () => {
+    const rush = realPolicy('wicked', 'in-person-rush');
+    assert.equal(iso(bw.policyWindow(rush, '2027-01-02', '20:00').opens), '2027-01-02T15:00:00.000Z'); // Saturday 10 AM
+    assert.equal(iso(bw.policyWindow(rush, '2027-01-03', '14:00').opens), '2027-01-03T17:00:00.000Z'); // Sunday noon
+});
+
+test('disagreeing sources are shown as conflicting with no price', () => {
+    const now = at('2026-12-30', '10:00');
+    const plan = bw.buildPlan(real, { date: '2026-12-30', slot: 'evening', now });
+    const all = [].concat(plan.groups.dayBefore, plan.groups.morningOf, plan.groups.beforeCurtain);
+    const conflicting = all.filter(i => i.policy.confidence === 'conflicting');
+    assert.deepEqual(conflicting.map(i => i.show.id).sort(), ['book-of-mormon', 'lion-king']);
+    conflicting.forEach(i => {
+        assert.equal(i.policy.price, null);
+        assert.ok(i.policy.conflictingSourceUrls.length >= 2);
+    });
+});
+
+test('real data: a Wednesday plan has Wicked\'s lottery before the day and its rush in the morning', () => {
+    const now = at('2026-12-29', '10:00');
+    const plan = bw.buildPlan(real, { date: '2026-12-30', slot: 'evening', now });
+    const wickedLottery = plan.groups.dayBefore.find(i => i.show.id === 'wicked');
+    assert.equal(wickedLottery.policy.type, 'digital-lottery');
+    assert.equal(wickedLottery.status, 'open'); // 10 AM on the day before is between 9 AM and 3 PM
+    const wickedRush = plan.groups.morningOf.find(i => i.show.id === 'wicked');
+    assert.equal(wickedRush.policy.type, 'in-person-rush');
+    assert.equal(wickedRush.status, 'upcoming');
+    assert.ok(plan.groups.beforeCurtain.some(i => i.show.id === 'chicago' && i.policy.type === 'standing-room'));
 });

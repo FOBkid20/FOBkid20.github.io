@@ -1,10 +1,19 @@
+const path = require('node:path');
 const { test, expect } = require('@playwright/test');
+
+const SAMPLE = path.join(__dirname, '..', 'fixtures', 'broadway-sample.json');
 
 // Wednesday far enough ahead that every sample show is running; statuses
 // (open/upcoming/closed) depend on the clock, so tests only rely on structure.
 const DATE = '2027-06-02';
 
+// The fake shows live in a test fixture, so most tests swap them in for the real data.
+async function useSample(page) {
+    await page.route('**/data/broadway-shows.json', route => route.fulfill({ path: SAMPLE, contentType: 'application/json' }));
+}
+
 async function openPlanner(page) {
+    await useSample(page);
     await page.goto('/pages/broadway.html');
     await page.locator('#bw-date').fill(DATE);
     await expect(page.locator('.bw-card').first()).toBeVisible();
@@ -16,7 +25,7 @@ test.describe('broadway planner', () => {
         await expect(page.locator('#bw-banner')).toContainText('Sample data');
         const headings = await page.locator('.bw-group > h2').allTextContents();
         expect(headings.slice(0, 3)).toEqual([
-            'Day before: enter these',
+            'Before the day: lotteries to enter',
             'Morning of: rush',
             'Before curtain: standing room and last-minute'
         ]);
@@ -53,6 +62,7 @@ test.describe('broadway planner', () => {
     });
 
     test('a day with no performances says so instead of showing nothing', async ({ page }) => {
+        await useSample(page);
         await page.goto('/pages/broadway.html');
         await page.locator('#bw-date').fill('2027-06-07'); // Monday: everything is dark
         await expect(page.locator('.bw-empty')).toContainText('No shows are performing');
@@ -79,8 +89,50 @@ test.describe('broadway planner', () => {
     });
 
     test('links back to Jobs & Community', async ({ page }) => {
+        await useSample(page);
         await page.goto('/pages/broadway.html');
         await page.locator('.bw-back a').click();
         await expect(page).toHaveURL(/personal\.html#jobs-community$/);
+    });
+
+    test.describe('real data', () => {
+        test('the banner says which dates the schedules cover', async ({ page }) => {
+            await page.goto('/pages/broadway.html');
+            await expect(page.locator('#bw-banner')).toContainText('2026-12-28 to 2027-01-03');
+            await expect(page.locator('#bw-banner')).not.toContainText('Sample data');
+        });
+
+        test('a covered Wednesday lists Hamilton and Wicked with their sources', async ({ page }) => {
+            await page.goto('/pages/broadway.html');
+            await page.locator('#bw-date').fill('2026-12-30');
+            const hamilton = page.locator('.bw-card', { hasText: 'Hamilton' }).first();
+            await expect(hamilton).toContainText('$10');
+            await expect(hamilton).toContainText('Official source');
+            await expect(hamilton.getByRole('link', { name: 'Source', exact: true })).toHaveAttribute('href', 'https://hamiltonmusical.com/new-york/tickets/');
+            await expect(page.locator('.bw-card', { hasText: 'Wicked' }).first()).toContainText('$55');
+        });
+
+        test('disagreeing sources are flagged and linked, with no price shown', async ({ page }) => {
+            await page.goto('/pages/broadway.html');
+            await page.locator('#bw-date').fill('2026-12-30');
+            const lion = page.locator('.bw-card', { hasText: 'The Lion King' }).first();
+            await expect(lion.locator('.bw-conf-conflicting')).toHaveText('Sources disagree');
+            await expect(lion.locator('.bw-conflict a')).toHaveCount(2);
+            await expect(lion).toContainText('Not confirmed (Playbill says $60, Broadway Cheap Seats says $35)');
+        });
+
+        test('a date outside the confirmed schedule says so instead of guessing', async ({ page }) => {
+            await page.goto('/pages/broadway.html');
+            await page.locator('#bw-date').fill('2027-01-20');
+            await expect(page.locator('.bw-group > h2', { hasText: 'Schedule not confirmed for this date' })).toBeVisible();
+            await expect(page.locator('.bw-card h3')).toHaveCount(5);
+            await expect(page.locator('.bw-card .bw-status')).toHaveCount(0);
+        });
+
+        test('New Year\'s Eve is dark for every show', async ({ page }) => {
+            await page.goto('/pages/broadway.html');
+            await page.locator('#bw-date').fill('2026-12-31');
+            await expect(page.locator('.bw-empty')).toContainText('No shows are performing');
+        });
     });
 });
