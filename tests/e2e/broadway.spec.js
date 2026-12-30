@@ -98,7 +98,7 @@ test.describe('broadway planner', () => {
     test.describe('real data', () => {
         test('the banner says which dates the schedules cover', async ({ page }) => {
             await page.goto('/pages/broadway.html');
-            await expect(page.locator('#bw-banner')).toContainText('2026-12-28 to 2027-01-03');
+            await expect(page.locator('#bw-banner')).toContainText('2026-12-28 and 2027-01-17');
             await expect(page.locator('#bw-banner')).not.toContainText('Sample data');
         });
 
@@ -125,14 +125,16 @@ test.describe('broadway planner', () => {
             await page.goto('/pages/broadway.html');
             await page.locator('#bw-date').fill('2027-01-20');
             await expect(page.locator('.bw-group > h2', { hasText: 'Schedule not confirmed for this date' })).toBeVisible();
-            await expect(page.locator('.bw-card h3')).toHaveCount(5);
+            await expect(page.locator('.bw-card h3')).toHaveCount(9);
+            await expect(page.locator('.bw-offers').first()).toBeVisible();
             await expect(page.locator('.bw-card .bw-status')).toHaveCount(0);
         });
 
-        test('New Year\'s Eve is dark for every show', async ({ page }) => {
+        test('New Year\'s Eve is dark on Broadway but Seven Guitars still plays a matinee', async ({ page }) => {
             await page.goto('/pages/broadway.html');
             await page.locator('#bw-date').fill('2026-12-31');
-            await expect(page.locator('.bw-empty')).toContainText('No shows are performing');
+            await expect(page.locator('.bw-card h3', { hasText: 'Seven Guitars' }).first()).toBeVisible();
+            await expect(page.locator('.bw-card h3', { hasText: 'Wicked' })).toHaveCount(0);
         });
     });
 });

@@ -28,6 +28,7 @@ function checkTimeSpec(spec, where, errors) {
     } else if (Object.prototype.hasOwnProperty.call(spec, 'weekdayBefore')) {
         if (!WEEKDAYS.includes(spec.weekdayBefore)) errors.push(`${where}: weekdayBefore "${spec.weekdayBefore}" is not a weekday`);
         if (!isValidTime(spec.time)) errors.push(`${where}: time "${spec.time}" is not HH:MM`);
+        if (spec.weekStart !== undefined && !WEEKDAYS.includes(spec.weekStart)) errors.push(`${where}: weekStart "${spec.weekStart}" is not a weekday`);
         if (spec.weeksEarlier !== undefined && !(Number.isInteger(spec.weeksEarlier) && spec.weeksEarlier >= 0)) errors.push(`${where}: weeksEarlier must be a whole number >= 0`);
     } else {
         if (!Number.isInteger(spec.dayOffset)) errors.push(`${where}: dayOffset must be a whole number`);
@@ -47,7 +48,9 @@ function checkShow(show, errors) {
     if (!CATEGORIES.includes(show.category)) errors.push(`${w}: category must be one of ${CATEGORIES.join(', ')}`);
     if (!isHttpsUrl(show.officialUrl)) errors.push(`${w}: officialUrl must be an https URL`);
     if (!isHttpsUrl(show.scheduleSourceUrl)) errors.push(`${w}: scheduleSourceUrl (source for the schedule) must be an https URL`);
-    if (!isValidDate(show.scheduleLastVerified)) errors.push(`${w}: scheduleLastVerified must be a valid YYYY-MM-DD date`);
+    const hasScheduleData = (show.weeklySchedule && Object.keys(show.weeklySchedule).length > 0) || show.performancesCoverage;
+    if (hasScheduleData && !isValidDate(show.scheduleLastVerified)) errors.push(`${w}: scheduleLastVerified must be a valid YYYY-MM-DD date when the show has schedule data`);
+    if (!hasScheduleData && show.scheduleLastVerified !== null && show.scheduleLastVerified !== undefined) errors.push(`${w}: scheduleLastVerified must be null when the show has no schedule data`);
     if (show.opens !== null && !isValidDate(show.opens)) errors.push(`${w}: opens must be null (unknown) or a valid YYYY-MM-DD date`);
     if (show.closes !== null && !isValidDate(show.closes)) errors.push(`${w}: closes must be null or a valid date`);
     if (isValidDate(show.opens) && isValidDate(show.closes) && show.closes < show.opens) errors.push(`${w}: closes is before opens`);
@@ -74,8 +77,6 @@ function checkShow(show, errors) {
             else e.times.forEach(t => { if (!isValidTime(t)) errors.push(`${w}: performances[${i}] time "${t}" is not HH:MM`); });
         });
     }
-    const hasWeekly = weekly && Object.keys(weekly).length > 0;
-    if (!hasWeekly && !cov) errors.push(`${w}: needs a weeklySchedule or a performancesCoverage with dated performances`);
     (show.scheduleExceptions || []).forEach((e, i) => {
         if (!isValidDate(e.date)) errors.push(`${w}: scheduleExceptions[${i}].date is not a valid date`);
         if (!Array.isArray(e.times)) errors.push(`${w}: scheduleExceptions[${i}].times must be an array`);

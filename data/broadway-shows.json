@@ -570,6 +570,550 @@
           ]
         }
       ]
+    },
+    {
+      "id": "seven-guitars",
+      "title": "August Wilson's Seven Guitars",
+      "category": "off-broadway",
+      "theatre": "Mitzi E. Newhouse Theater (Lincoln Center Theater)",
+      "address": "150 W. 65th St.",
+      "officialUrl": "https://www.lct.org/shows/seven-guitars/",
+      "opens": "2026-11-05",
+      "closes": "2027-01-17",
+      "weeklySchedule": null,
+      "scheduleExceptions": [],
+      "scheduleSourceUrl": "https://www.lct.org/shows/seven-guitars/schedule/",
+      "scheduleLastVerified": "2026-12-30",
+      "policies": [
+        {
+          "type": "digital-lottery",
+          "platform": "Telecharge Lottery + Rush",
+          "url": "https://rush.telecharge.com/",
+          "price": 49,
+          "priceNote": "All fees included",
+          "ticketLimit": 2,
+          "eligibility": null,
+          "opens": {
+            "dayOffset": -1,
+            "time": "00:01"
+          },
+          "closes": {
+            "dayOffset": -1,
+            "time": "15:00"
+          },
+          "drawings": [
+            {
+              "dayOffset": -1,
+              "time": "10:00"
+            },
+            {
+              "dayOffset": -1,
+              "time": "15:00"
+            }
+          ],
+          "claimMinutes": null,
+          "onlyIfSoldOut": false,
+          "appliesTo": "all",
+          "notes": "Lincoln Center Theater says entries open at 12:01 AM and winners are drawn at random at 10 AM and 3 PM the day before each performance; winners may buy up to two tickets. The 3 PM closing time is from Playbill.",
+          "sourceUrl": "https://www.lct.org/shows/seven-guitars/",
+          "alsoConfirmedBy": [
+            "https://playbill.com/article/off-broadway-rush-standing-room-and-inexpensive-ticket-policies-173110"
+          ],
+          "lastVerified": "2026-12-30",
+          "confidence": "official"
+        },
+        {
+          "type": "student-rush",
+          "platform": "Newhouse Theater box office",
+          "url": "https://www.lct.org/about/faq/",
+          "price": 32,
+          "priceNote": "Single ticket",
+          "ticketLimit": 1,
+          "eligibility": "Full-time student with a valid ID (high school, college or graduate program)",
+          "opens": {
+            "minutesBeforeCurtain": 120
+          },
+          "closes": null,
+          "drawings": [],
+          "claimMinutes": null,
+          "onlyIfSoldOut": false,
+          "appliesTo": "all",
+          "notes": "Offered each day starting two hours before curtain, subject to availability. Not every performance has student rush tickets.",
+          "sourceUrl": "https://www.lct.org/about/faq/",
+          "alsoConfirmedBy": [
+            "https://www.lct.org/shows/seven-guitars/"
+          ],
+          "lastVerified": "2026-12-30",
+          "confidence": "official"
+        }
+      ],
+      "performancesCoverage": {
+        "from": "2026-12-29",
+        "to": "2027-01-17",
+        "lastVerified": "2026-12-30"
+      },
+      "performances": [
+        {
+          "date": "2026-12-29",
+          "times": [
+            "19:00"
+          ]
+        },
+        {
+          "date": "2026-12-30",
+          "times": [
+            "14:00",
+            "20:00"
+          ]
+        },
+        {
+          "date": "2026-12-31",
+          "times": [
+            "13:00"
+          ]
+        },
+        {
+          "date": "2027-01-02",
+          "times": [
+            "14:00",
+            "20:00"
+          ]
+        },
+        {
+          "date": "2027-01-03",
+          "times": [
+            "14:00"
+          ]
+        },
+        {
+          "date": "2027-01-05",
+          "times": [
+            "19:00"
+          ]
+        },
+        {
+          "date": "2027-01-06",
+          "times": [
+            "14:00",
+            "20:00"
+          ]
+        },
+        {
+          "date": "2027-01-07",
+          "times": [
+            "19:00"
+          ]
+        },
+        {
+          "date": "2027-01-08",
+          "times": [
+            "19:00"
+          ]
+        },
+        {
+          "date": "2027-01-09",
+          "times": [
+            "14:00",
+            "20:00"
+          ]
+        },
+        {
+          "date": "2027-01-10",
+          "times": [
+            "15:00"
+          ]
+        },
+        {
+          "date": "2027-01-12",
+          "times": [
+            "19:00"
+          ]
+        },
+        {
+          "date": "2027-01-13",
+          "times": [
+            "14:00",
+            "20:00"
+          ]
+        },
+        {
+          "date": "2027-01-14",
+          "times": [
+            "19:00"
+          ]
+        },
+        {
+          "date": "2027-01-15",
+          "times": [
+            "19:00"
+          ]
+        },
+        {
+          "date": "2027-01-16",
+          "times": [
+            "14:00",
+            "20:00"
+          ]
+        },
+        {
+          "date": "2027-01-17",
+          "times": [
+            "15:00"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "view-from-the-bridge",
+      "title": "A View from the Bridge",
+      "category": "off-broadway",
+      "theatre": "La MaMa Ellen Stewart Theatre",
+      "address": "66 E. 4th St.",
+      "officialUrl": "https://viewfromthebridgeplay.com/",
+      "opens": "2026-11-27",
+      "closes": "2027-02-27",
+      "weeklySchedule": null,
+      "scheduleExceptions": [],
+      "scheduleSourceUrl": "https://viewfromthebridgeplay.com/",
+      "scheduleLastVerified": null,
+      "policies": [
+        {
+          "type": "digital-lottery",
+          "platform": "TodayTix app",
+          "url": "https://www.todaytix.com/nyc/shows/46495-a-view-from-the-bridge",
+          "price": 10,
+          "priceNote": null,
+          "ticketLimit": 2,
+          "eligibility": "Valid photo ID",
+          "opens": null,
+          "closes": {
+            "weekdayBefore": "mon",
+            "time": "12:00",
+            "weekStart": "tue"
+          },
+          "drawings": [],
+          "claimMinutes": null,
+          "onlyIfSoldOut": false,
+          "appliesTo": "all",
+          "notes": "The show's site confirms $10 tickets for every performance through the TodayTix lottery. The weekly timing is from Playbill: entries close Monday at noon ET, covering performances from that Tuesday through the next Monday. I read this as a Tuesday-to-Monday week. When entries open is not stated.",
+          "sourceUrl": "https://playbill.com/article/off-broadway-rush-standing-room-and-inexpensive-ticket-policies-173110",
+          "alsoConfirmedBy": [
+            "https://viewfromthebridgeplay.com/"
+          ],
+          "lastVerified": "2026-12-30",
+          "confidence": "secondary",
+          "winnersNote": "Drawn at Monday noon for Tuesday through the following Monday"
+        }
+      ]
+    },
+    {
+      "id": "little-shop-of-horrors",
+      "title": "Little Shop of Horrors",
+      "category": "off-broadway",
+      "theatre": "Westside Theatre (Upstairs)",
+      "address": "407 W. 43rd St.",
+      "officialUrl": "https://littleshopnyc.com/",
+      "opens": null,
+      "closes": null,
+      "weeklySchedule": null,
+      "scheduleExceptions": [],
+      "scheduleSourceUrl": "https://littleshopnyc.com/",
+      "scheduleLastVerified": null,
+      "policies": [
+        {
+          "type": "digital-lottery",
+          "platform": "Telecharge Lottery + Rush",
+          "url": "https://rush.telecharge.com/",
+          "price": null,
+          "priceNote": "The show's site says $45, Playbill says $40",
+          "ticketLimit": 2,
+          "eligibility": null,
+          "opens": {
+            "dayOffset": -2,
+            "time": "00:00"
+          },
+          "closes": {
+            "dayOffset": -2,
+            "time": "15:00"
+          },
+          "drawings": [],
+          "claimMinutes": null,
+          "onlyIfSoldOut": false,
+          "appliesTo": "all",
+          "notes": "Both sources agree entries run from 12 AM to 3 PM two days before the performance, with a limit of two. They disagree on the price.",
+          "sourceUrl": "https://littleshopnyc.com/",
+          "alsoConfirmedBy": [],
+          "lastVerified": "2026-12-30",
+          "confidence": "conflicting",
+          "winnersNote": "Drawn at 10 AM and 3 PM (per Playbill)",
+          "conflictingSourceUrls": [
+            "https://littleshopnyc.com/",
+            "https://playbill.com/article/off-broadway-rush-standing-room-and-inexpensive-ticket-policies-173110"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "play-that-goes-wrong",
+      "title": "The Play That Goes Wrong",
+      "category": "off-broadway",
+      "theatre": "New World Stages (Stage IV)",
+      "address": "340 W. 50th St.",
+      "officialUrl": "https://www.broadwaygoeswrong.com/",
+      "opens": null,
+      "closes": null,
+      "weeklySchedule": null,
+      "scheduleExceptions": [],
+      "scheduleSourceUrl": "https://www.broadwaygoeswrong.com/",
+      "scheduleLastVerified": null,
+      "policies": [
+        {
+          "type": "digital-lottery",
+          "platform": "Show website",
+          "url": "https://www.broadwaygoeswrong.com/",
+          "price": 35,
+          "priceNote": null,
+          "ticketLimit": 2,
+          "eligibility": "Valid photo ID",
+          "opens": {
+            "dayOffset": -2,
+            "time": "00:00"
+          },
+          "closes": {
+            "dayOffset": -2,
+            "time": "15:00"
+          },
+          "drawings": [],
+          "claimMinutes": 360,
+          "onlyIfSoldOut": false,
+          "appliesTo": "all",
+          "notes": "The show's site has a Digital Lottery page, but its details were not readable to me, so this rests on Playbill alone.",
+          "sourceUrl": "https://playbill.com/article/off-broadway-rush-standing-room-and-inexpensive-ticket-policies-173110",
+          "alsoConfirmedBy": [],
+          "lastVerified": "2026-12-30",
+          "confidence": "secondary",
+          "winnersNote": "Drawn at 10 AM and 3 PM; winners emailed"
+        }
+      ]
+    },
+    {
+      "id": "pre-existing-condition",
+      "title": "Pre-Existing Condition",
+      "category": "off-broadway",
+      "theatre": "Greenwich House Theater",
+      "address": "27 Barrow St.",
+      "officialUrl": "https://www.preexistingconditionplay.com/",
+      "opens": null,
+      "closes": "2027-01-09",
+      "weeklySchedule": null,
+      "scheduleExceptions": [],
+      "scheduleSourceUrl": "https://www.preexistingconditionplay.com/",
+      "scheduleLastVerified": null,
+      "policies": [
+        {
+          "type": "digital-rush",
+          "platform": "TodayTix app",
+          "url": "https://www.todaytix.com/",
+          "price": 49,
+          "priceNote": null,
+          "ticketLimit": 2,
+          "eligibility": null,
+          "opens": {
+            "dayOffset": 0,
+            "time": "09:00"
+          },
+          "closes": null,
+          "drawings": [],
+          "claimMinutes": null,
+          "onlyIfSoldOut": false,
+          "appliesTo": "all",
+          "notes": "First come, first served in the TodayTix app. The show's own site says it must close January 9, 2027.",
+          "sourceUrl": "https://playbill.com/article/off-broadway-rush-standing-room-and-inexpensive-ticket-policies-173110",
+          "alsoConfirmedBy": [],
+          "lastVerified": "2026-12-30",
+          "confidence": "secondary"
+        }
+      ]
+    },
+    {
+      "id": "midnight",
+      "title": "Midnight",
+      "category": "off-broadway",
+      "theatre": "Daryl Roth Theatre",
+      "address": "101 E. 15th St.",
+      "officialUrl": "https://www.midnightoffbway.com/",
+      "opens": "2026-09-25",
+      "closes": "2027-01-03",
+      "weeklySchedule": null,
+      "scheduleExceptions": [],
+      "scheduleSourceUrl": "https://www.midnightoffbway.com/",
+      "scheduleLastVerified": null,
+      "policies": [
+        {
+          "type": "digital-rush",
+          "platform": "TodayTix app",
+          "url": "https://www.todaytix.com/",
+          "price": 53,
+          "priceNote": null,
+          "ticketLimit": 2,
+          "eligibility": null,
+          "opens": {
+            "dayOffset": 0,
+            "time": "09:00"
+          },
+          "closes": null,
+          "drawings": [],
+          "claimMinutes": null,
+          "onlyIfSoldOut": false,
+          "appliesTo": "all",
+          "notes": "First come, first served in the TodayTix app. Playbill lists the run as ending January 3, 2027.",
+          "sourceUrl": "https://playbill.com/article/off-broadway-rush-standing-room-and-inexpensive-ticket-policies-173110",
+          "alsoConfirmedBy": [],
+          "lastVerified": "2026-12-30",
+          "confidence": "secondary"
+        }
+      ]
+    },
+    {
+      "id": "katsura-sunshines-rakugo",
+      "title": "Katsura Sunshine's Rakugo",
+      "category": "off-broadway",
+      "theatre": "New World Stages (Stage II)",
+      "address": "340 W. 50th St.",
+      "officialUrl": "https://www.rakugo.lol/",
+      "opens": null,
+      "closes": "2027-01-08",
+      "weeklySchedule": null,
+      "scheduleExceptions": [],
+      "scheduleSourceUrl": "https://www.rakugo.lol/",
+      "scheduleLastVerified": null,
+      "policies": [
+        {
+          "type": "digital-lottery",
+          "platform": "Telecharge Lottery + Rush",
+          "url": "https://rush.telecharge.com/",
+          "price": 20,
+          "priceNote": null,
+          "ticketLimit": 2,
+          "eligibility": "Valid photo ID",
+          "opens": {
+            "dayOffset": -1,
+            "time": "00:00"
+          },
+          "closes": {
+            "dayOffset": -1,
+            "time": "15:00"
+          },
+          "drawings": [],
+          "claimMinutes": null,
+          "onlyIfSoldOut": false,
+          "appliesTo": "all",
+          "notes": "Available performances are posted as early as 12 AM the day before. Playbill lists the run as ending January 8, 2027.",
+          "sourceUrl": "https://playbill.com/article/off-broadway-rush-standing-room-and-inexpensive-ticket-policies-173110",
+          "alsoConfirmedBy": [],
+          "lastVerified": "2026-12-30",
+          "confidence": "secondary",
+          "winnersNote": "Drawn at 10 AM and 3 PM"
+        }
+      ]
+    },
+    {
+      "id": "traitorz",
+      "title": "Traitorz: The Unauthorized Parody Musical",
+      "category": "off-broadway",
+      "theatre": "St. Luke's Theatre",
+      "address": "308 W. 46th St.",
+      "officialUrl": "https://www.traitorzmusical.com/",
+      "opens": "2026-11-04",
+      "closes": "2027-01-31",
+      "weeklySchedule": null,
+      "scheduleExceptions": [],
+      "scheduleSourceUrl": "https://www.traitorzmusical.com/",
+      "scheduleLastVerified": null,
+      "policies": [
+        {
+          "type": "digital-lottery",
+          "platform": "Lucky Seat",
+          "url": "https://www.luckyseat.com/shows/traitorz-newyork-2026Oct",
+          "price": 39,
+          "priceNote": "$29 plus $10 service fee",
+          "ticketLimit": 2,
+          "eligibility": null,
+          "opens": null,
+          "closes": {
+            "dayOffset": 0,
+            "time": "09:30",
+            "byWeekday": {
+              "sat": {
+                "unconfirmed": true
+              },
+              "sun": {
+                "unconfirmed": true
+              },
+              "mon": {
+                "unconfirmed": true
+              }
+            }
+          },
+          "drawings": [],
+          "claimMinutes": null,
+          "onlyIfSoldOut": false,
+          "appliesTo": "all",
+          "notes": "Lucky Seat's page shows entries closing at 9:30 AM ET on the day of the performance (checked for a Wednesday). Playbill instead says the day before, so its description looks out of date. Closing times for Saturday, Sunday and Monday are shown as not confirmed.",
+          "sourceUrl": "https://www.luckyseat.com/shows/traitorz-newyork-2026Oct",
+          "alsoConfirmedBy": [
+            "https://playbill.com/article/off-broadway-rush-standing-room-and-inexpensive-ticket-policies-173110"
+          ],
+          "lastVerified": "2026-12-30",
+          "confidence": "official",
+          "winnersNote": "Drawings start 10 AM ET and continue through the day as needed"
+        },
+        {
+          "type": "digital-rush",
+          "platform": "TodayTix app",
+          "url": "https://www.todaytix.com/",
+          "price": 29,
+          "priceNote": null,
+          "ticketLimit": 2,
+          "eligibility": null,
+          "opens": {
+            "dayOffset": 0,
+            "time": "09:00"
+          },
+          "closes": null,
+          "drawings": [],
+          "claimMinutes": null,
+          "onlyIfSoldOut": false,
+          "appliesTo": "all",
+          "notes": "First come, first served in the TodayTix app.",
+          "sourceUrl": "https://playbill.com/article/off-broadway-rush-standing-room-and-inexpensive-ticket-policies-173110",
+          "alsoConfirmedBy": [],
+          "lastVerified": "2026-12-30",
+          "confidence": "secondary"
+        },
+        {
+          "type": "in-person-rush",
+          "platform": "St. Luke's Theatre box office",
+          "url": "https://playbill.com/article/off-broadway-rush-standing-room-and-inexpensive-ticket-policies-173110",
+          "price": 20,
+          "priceNote": "Cash or card",
+          "ticketLimit": null,
+          "eligibility": null,
+          "opens": {
+            "minutesBeforeCurtain": 60
+          },
+          "closes": null,
+          "drawings": [],
+          "claimMinutes": null,
+          "onlyIfSoldOut": false,
+          "appliesTo": "all",
+          "notes": "Sold one hour before the performance, first come, first served.",
+          "sourceUrl": "https://playbill.com/article/off-broadway-rush-standing-room-and-inexpensive-ticket-policies-173110",
+          "alsoConfirmedBy": [],
+          "lastVerified": "2026-12-30",
+          "confidence": "secondary"
+        }
+      ]
     }
   ]
 }

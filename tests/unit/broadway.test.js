@@ -348,26 +348,40 @@ test('dated performances count only inside the coverage window', () => {
     assert.deepEqual(outside.performances, []);
 });
 
-test('coverageWindow is the overlap of every show\'s window', () => {
-    assert.deepEqual(bw.coverageWindow(real), { from: '2026-12-28', to: '2027-01-03' });
+test('coverageWindow spans the earliest to the latest confirmed date', () => {
+    assert.deepEqual(bw.coverageWindow(real), { from: '2026-12-28', to: '2027-01-17' });
     assert.equal(bw.coverageWindow(data), null); // the fixture uses weekly schedules instead
     const skewed = clone(real);
-    skewed.shows[1].performancesCoverage = { from: '2026-12-30', to: '2027-01-02', lastVerified: '2026-12-30' };
+    skewed.shows.forEach(s => { delete s.performancesCoverage; });
+    skewed.shows[0].performancesCoverage = { from: '2026-12-30', to: '2027-01-02', lastVerified: '2026-12-30' };
     assert.deepEqual(bw.coverageWindow(skewed), { from: '2026-12-30', to: '2027-01-02' });
 });
 
 test('a date outside the schedule coverage lists shows as "schedule not confirmed"', () => {
     const now = at('2026-12-30', '10:00');
-    const plan = bw.buildPlan(real, { date: '2027-01-10', slot: 'either', now });
-    assert.equal(plan.shows.length, 0);
-    assert.deepEqual(plan.unconfirmed.map(u => u.show.id).sort(), ['book-of-mormon', 'chicago', 'hamilton', 'lion-king', 'wicked']);
+    const plan = bw.buildPlan(real, { date: '2027-01-20', slot: 'either', now });
+    assert.equal(plan.shows.length, 0); // Seven Guitars closed on 17 January
+    assert.deepEqual(plan.unconfirmed.map(u => u.show.id).sort(), [
+        'book-of-mormon', 'chicago', 'hamilton', 'lion-king', 'little-shop-of-horrors',
+        'play-that-goes-wrong', 'traitorz', 'view-from-the-bridge', 'wicked'
+    ]);
     assert.equal(plan.groups.dayBefore.length + plan.groups.morningOf.length + plan.groups.beforeCurtain.length, 0);
 });
 
-test('a confirmed dark day is empty, not "schedule not confirmed"', () => {
+test('shows that have closed are hidden, not listed as unconfirmed', () => {
+    const plan = bw.buildPlan(real, { date: '2027-01-12', now: at('2026-12-30', '10:00') });
+    const ids = plan.unconfirmed.map(u => u.show.id);
+    ['midnight', 'katsura-sunshines-rakugo', 'pre-existing-condition'].forEach(id => assert.ok(!ids.includes(id), `${id} closed before 12 January`));
+    assert.ok(ids.includes('traitorz'));
+    assert.ok(plan.shows.some(s => s.show.id === 'seven-guitars'));
+});
+
+test('a confirmed dark day drops the Broadway shows but keeps shows that do play', () => {
     const plan = bw.buildPlan(real, { date: '2026-12-31', now: at('2026-12-30', '10:00') });
-    assert.equal(plan.shows.length, 0);
-    assert.equal(plan.unconfirmed.length, 0);
+    // Thursday 31 December is dark for every Broadway show, and that is a confirmed fact, not a gap.
+    assert.deepEqual(plan.shows.map(s => s.show.id), ['seven-guitars']);
+    const broadway = ['wicked', 'hamilton', 'chicago', 'book-of-mormon', 'lion-king'];
+    assert.ok(plan.unconfirmed.every(u => !broadway.includes(u.show.id)));
 });
 
 test('weekly lotteries are anchored to the performance\'s Monday-Sunday week', () => {
@@ -433,4 +447,46 @@ test('real data: a Wednesday plan has Wicked\'s lottery before the day and its r
     assert.equal(wickedRush.policy.type, 'in-person-rush');
     assert.equal(wickedRush.status, 'upcoming');
     assert.ok(plan.groups.beforeCurtain.some(i => i.show.id === 'chicago' && i.policy.type === 'standing-room'));
+});
+
+test('weeks can start on another day: A View from the Bridge\'s Tuesday-to-Monday lottery', () => {
+    const lottery = realPolicy('view-from-the-bridge', 'digital-lottery');
+    // Tuesday 5 January and the following Monday 11 January share one lottery: Monday 4 January at noon.
+    const tue = bw.policyWindow(lottery, '2027-01-05', '19:00');
+    const mon = bw.policyWindow(lottery, '2027-01-11', '19:00');
+    assert.equal(iso(tue.closes), '2027-01-04T17:00:00.000Z');
+    assert.equal(iso(mon.closes), iso(tue.closes));
+    // The next Tuesday starts a new lottery, which closed Monday 11 January.
+    assert.equal(iso(bw.policyWindow(lottery, '2027-01-12', '19:00').closes), '2027-01-11T17:00:00.000Z');
+    assert.equal(tue.opens, null);
+});
+
+test('Seven Guitars uses Lincoln Center Theater\'s own dated schedule through its closing', () => {
+    const sg = realShow('seven-guitars');
+    assert.equal(sg.closes, '2027-01-17');
+    assert.deepEqual(bw.performancesOn(sg, '2026-12-31').performances, [{ time: '13:00', slot: 'matinee' }]); // New Year's Eve matinee only
+    assert.deepEqual(bw.performancesOn(sg, '2027-01-04').performances, []); // Monday: dark
+    assert.deepEqual(bw.performancesOn(sg, '2027-01-10').performances, [{ time: '15:00', slot: 'matinee' }]);
+    const lottery = realPolicy('seven-guitars', 'digital-lottery');
+    const w = bw.policyWindow(lottery, '2027-01-02', '20:00');
+    assert.equal(iso(w.opens), '2027-01-01T05:01:00.000Z');   // 12:01 AM EST the day before
+    assert.equal(iso(w.closes), '2027-01-01T20:00:00.000Z');  // 3 PM EST
+    assert.deepEqual(w.drawings.map(iso), ['2027-01-01T15:00:00.000Z', '2027-01-01T20:00:00.000Z']);
+    const rush = bw.policyWindow(realPolicy('seven-guitars', 'student-rush'), '2027-01-02', '20:00');
+    assert.equal(iso(rush.opens), '2027-01-02T23:00:00.000Z'); // two hours before the 8 PM curtain
+});
+
+test('Little Shop\'s lottery runs two days ahead and its price is withheld because sources disagree', () => {
+    const lottery = realPolicy('little-shop-of-horrors', 'digital-lottery');
+    assert.equal(lottery.price, null);
+    assert.equal(lottery.confidence, 'conflicting');
+    const w = bw.policyWindow(lottery, '2027-01-14', '19:00');
+    assert.equal(iso(w.opens), '2027-01-12T05:00:00.000Z');
+    assert.equal(iso(w.closes), '2027-01-12T20:00:00.000Z');
+});
+
+test('Lucky Seat lotteries close on the day, with weekend and Monday times unconfirmed', () => {
+    const lottery = realPolicy('traitorz', 'digital-lottery');
+    assert.equal(iso(bw.policyWindow(lottery, '2026-12-30', '19:00').closes), '2026-12-30T14:30:00.000Z');
+    assert.equal(bw.policyWindow(lottery, '2027-01-02', '19:00').closes, null);
 });

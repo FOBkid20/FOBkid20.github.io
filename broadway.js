@@ -168,10 +168,11 @@
         if (spec.byWeekday && spec.byWeekday[weekdayOf(perfDate)]) effective = spec.byWeekday[weekdayOf(perfDate)];
         if (effective.unconfirmed) return null;
         if (typeof effective.weekdayBefore === 'string' && isValidTime(effective.time)) {
-            // Weekly windows: the latest `weekdayBefore` strictly before the Monday
-            // that starts the performance's Monday-Sunday week, optionally some
-            // whole weeks earlier.
-            var weekStart = addDays(perfDate, -((WEEKDAYS.indexOf(weekdayOf(perfDate)) + 6) % 7));
+            // Weekly windows: the latest `weekdayBefore` strictly before the day
+            // that starts the performance's week (Monday by default, or the
+            // spec's `weekStart`), optionally some whole weeks earlier.
+            var startDay = effective.weekStart || 'mon';
+            var weekStart = addDays(perfDate, -((WEEKDAYS.indexOf(weekdayOf(perfDate)) - WEEKDAYS.indexOf(startDay) + 7) % 7));
             var day = addDays(weekStart, -1);
             while (weekdayOf(day) !== effective.weekdayBefore) day = addDays(day, -1);
             return nyWallToInstant(addDays(day, -7 * (effective.weeksEarlier || 0)), effective.time);
@@ -321,17 +322,18 @@
         return !!(f && ((f.methods && f.methods.length) || typeof f.maxPrice === 'number'));
     }
 
-    // The date range every show's schedule is confirmed for (the overlap of the
-    // coverage windows), or null if no show has a dated schedule.
+    // The earliest and latest dates any show's schedule is confirmed for, or
+    // null if no show has a dated schedule. Dates inside it can still be
+    // unconfirmed for individual shows.
     function coverageWindow(data) {
         var from = null;
         var to = null;
         (data.shows || []).forEach(function (s) {
             if (!s.performancesCoverage) return;
-            if (from === null || s.performancesCoverage.from > from) from = s.performancesCoverage.from;
-            if (to === null || s.performancesCoverage.to < to) to = s.performancesCoverage.to;
+            if (from === null || s.performancesCoverage.from < from) from = s.performancesCoverage.from;
+            if (to === null || s.performancesCoverage.to > to) to = s.performancesCoverage.to;
         });
-        return from && to && from <= to ? { from: from, to: to } : null;
+        return from && to ? { from: from, to: to } : null;
     }
 
     function hasSampleData(data) {
@@ -405,6 +407,18 @@
 
     function hostLabel(url) {
         try { return new URL(url).hostname.replace(/^www\./, ''); } catch (e) { return 'Source'; }
+    }
+
+    // A short list of the show's known offers, for shows whose schedule is not
+    // confirmed for the chosen date (so no times can be worked out).
+    function offersSummary(show) {
+        var policies = show.policies || [];
+        if (!policies.length) return null;
+        return el('ul', { class: 'bw-offers' }, policies.map(function (p) {
+            var price = typeof p.price === 'number' ? ' \u00B7 $' + p.price : '';
+            var flag = p.confidence === 'conflicting' ? ' \u00B7 sources disagree' : (p.confidence === 'secondary' ? ' \u00B7 secondary source' : '');
+            return el('li', { text: (METHOD_LABELS[p.type] || p.type) + price + flag });
+        }));
     }
 
     function detailRow(label, value) {
@@ -508,7 +522,8 @@
                 uc.appendChild(el('article', { class: 'bw-card' }, [
                     el('h3', {}, [link(u.show.officialUrl, u.show.title)]),
                     el('p', { class: 'bw-sub', text: u.show.theatre }),
-                    u.show.scheduleSourceUrl ? el('p', {}, [link(u.show.scheduleSourceUrl, 'Schedule source')]) : null
+                    offersSummary(u.show),
+                    u.show.scheduleSourceUrl ? el('p', {}, [link(u.show.scheduleSourceUrl, 'Check the show\u2019s calendar')]) : null
                 ]));
             });
             out.appendChild(uc);
@@ -599,7 +614,7 @@
                     banner.hidden = false;
                     var cov = coverageWindow(json);
                     banner.textContent = 'Policies last fully reviewed ' + json.lastFullReview + '. ' +
-                        (cov ? 'Performance times are confirmed for ' + cov.from + ' to ' + cov.to + ' only. ' : '') +
+                        (cov ? 'Performance times are confirmed for some shows between ' + cov.from + ' and ' + cov.to + '; other dates show "Schedule not confirmed". ' : '') +
                         'Always confirm with the show before you go.';
                 }
                 render();
