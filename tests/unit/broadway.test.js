@@ -362,10 +362,13 @@ test('a date outside the schedule coverage lists shows as "schedule not confirme
     const plan = bw.buildPlan(real, { date: '2027-01-20', slot: 'either', now });
     assert.equal(plan.shows.length, 0); // Seven Guitars closed on 17 January
     assert.deepEqual(plan.unconfirmed.map(u => u.show.id).sort(), [
-        'aladdin', 'and-juliet', 'book-of-mormon', 'buena-vista-social-club', 'chicago', 'dolly', 'galileo', 'great-gatsby',
-        'hadestown', 'hamilton', 'harry-potter', 'just-in-time', 'lion-king', 'little-shop-of-horrors', 'maybe-happy-ending',
-        'mj', 'operation-mincemeat', 'outsiders', 'play-that-goes-wrong', 'six', 'stranger-things', 'traitorz',
-        'view-from-the-bridge', 'wicked'
+        'a-few-good-men', 'aladdin', 'and-juliet', 'billy-crystal-860', 'book-of-mormon', 'buena-vista-social-club',
+        'chicago', 'dolly', 'downstate', 'galileo', 'great-gatsby', 'hadestown', 'hamilton', 'harry-potter',
+        'here-there-are-blueberries', 'inter-alia', 'its-a-wonderful-life', 'just-in-time', 'lion-king',
+        'little-shop-of-horrors', 'lost-boys', 'maybe-happy-ending', 'mj', 'much-ado', 'now-you-see-me', 'oh-mary',
+        'operation-mincemeat', 'other-desert-cities', 'outsiders', 'paranormal-activity', 'play-that-goes-wrong',
+        'rocky-horror', 'schmigadoon', 'six', 'stranger-things', 'traitorz', 'view-from-the-bridge', 'wanted',
+        'wicked'
     ]);
     assert.equal(plan.groups.dayBefore.length + plan.groups.morningOf.length + plan.groups.beforeCurtain.length, 0);
 });
