@@ -362,8 +362,9 @@ test('a date outside the schedule coverage lists shows as "schedule not confirme
     const plan = bw.buildPlan(real, { date: '2027-01-20', slot: 'either', now });
     assert.equal(plan.shows.length, 0); // Seven Guitars closed on 17 January
     assert.deepEqual(plan.unconfirmed.map(u => u.show.id).sort(), [
-        'aladdin', 'book-of-mormon', 'chicago', 'hadestown', 'hamilton', 'lion-king', 'little-shop-of-horrors',
-        'maybe-happy-ending', 'mj', 'play-that-goes-wrong', 'six', 'traitorz', 'view-from-the-bridge', 'wicked'
+        'aladdin', 'and-juliet', 'book-of-mormon', 'buena-vista-social-club', 'chicago', 'great-gatsby', 'hadestown', 'hamilton',
+        'lion-king', 'little-shop-of-horrors', 'maybe-happy-ending', 'mj', 'operation-mincemeat', 'outsiders',
+        'play-that-goes-wrong', 'six', 'traitorz', 'view-from-the-bridge', 'wicked'
     ]);
     assert.equal(plan.groups.dayBefore.length + plan.groups.morningOf.length + plan.groups.beforeCurtain.length, 0);
 });
@@ -430,7 +431,7 @@ test('disagreeing sources are shown as conflicting with no price', () => {
     const plan = bw.buildPlan(real, { date: '2026-12-30', slot: 'evening', now });
     const all = [].concat(plan.groups.dayBefore, plan.groups.morningOf, plan.groups.beforeCurtain);
     const conflicting = all.filter(i => i.policy.confidence === 'conflicting');
-    assert.deepEqual(conflicting.map(i => i.show.id).sort(), ['book-of-mormon', 'lion-king', 'maybe-happy-ending']);
+    assert.deepEqual(conflicting.map(i => i.show.id).sort(), ['book-of-mormon', 'lion-king', 'maybe-happy-ending', 'operation-mincemeat']);
     conflicting.forEach(i => {
         assert.equal(i.policy.price, null);
         assert.ok(i.policy.conflictingSourceUrls.length >= 2);

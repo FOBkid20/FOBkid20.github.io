@@ -125,7 +125,7 @@ test.describe('broadway planner', () => {
             await page.goto('/pages/broadway.html');
             await page.locator('#bw-date').fill('2027-01-20');
             await expect(page.locator('.bw-group > h2', { hasText: 'Schedule not confirmed for this date' })).toBeVisible();
-            await expect(page.locator('.bw-card h3')).toHaveCount(14);
+            await expect(page.locator('.bw-card h3')).toHaveCount(19);
             await expect(page.locator('.bw-offers').first()).toBeVisible();
             await expect(page.locator('.bw-card .bw-status')).toHaveCount(0);
         });
